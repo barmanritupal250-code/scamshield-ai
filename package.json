@@ -1,6 +1,6 @@
 {
   "name": "scamshield-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "ScamShield AI — Check Before You Trust. Evidence-based scam risk assessment web app & Capacitor Android APK.",
   "scripts": {

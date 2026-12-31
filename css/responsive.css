@@ -90,6 +90,12 @@
   }
 }
 
+@media (max-width: 640px) {
+  #auth-header-slot {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .container {
     inline-size: calc(100% - 1.25rem);
@@ -101,10 +107,6 @@
 
   .auth-card {
     padding: 1.35rem;
-  }
-
-  #auth-header-slot {
-    display: none;
   }
 
   .lang-select {

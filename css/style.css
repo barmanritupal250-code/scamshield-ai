@@ -205,7 +205,8 @@ main {
   position: sticky;
   inset-block-start: 0;
   z-index: 100;
-  block-size: var(--header-height);
+  padding-block-start: env(safe-area-inset-top, 0px);
+  min-block-size: calc(var(--header-height) + env(safe-area-inset-top, 0px));
   background: var(--surface-glass);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -213,7 +214,7 @@ main {
 }
 
 .header-inner {
-  block-size: 100%;
+  block-size: var(--header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1095,13 +1096,13 @@ dialog.ss-dialog::backdrop {
   inset-block-end: 0;
   inset-inline: 0;
   z-index: 95;
-  block-size: var(--bottom-nav-height);
+  block-size: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   background: var(--surface-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-block-start: 1px solid var(--border);
   grid-template-columns: repeat(4, 1fr);
-  padding-block-end: env(safe-area-inset-bottom, 0);
+  padding-block-end: env(safe-area-inset-bottom, 0px);
 }
 
 .bottom-nav a {

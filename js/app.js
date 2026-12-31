@@ -563,7 +563,21 @@
     },
   };
 
+  function initNativeStatusBar() {
+    if (!isNativeApp()) return;
+    document.documentElement.classList.add("is-native-app");
+    try {
+      const sb = window.Capacitor?.Plugins?.StatusBar;
+      if (sb) {
+        sb.setOverlaysWebView?.({ overlay: false });
+        sb.setBackgroundColor?.({ color: "#070D1B" });
+        sb.setStyle?.({ style: "DARK" });
+      }
+    } catch {}
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initNativeStatusBar();
     initThemeToggle();
     initLanguageSwitcher();
     initResponsiveNav();

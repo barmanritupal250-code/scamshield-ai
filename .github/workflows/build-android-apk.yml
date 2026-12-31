@@ -43,32 +43,101 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set ScamShield AI Launcher Icons & App Theme Color
+      - name: Apply Exact ScamShield AI Launcher Icons
         run: |
+          set -euo pipefail
           RES="android/app/src/main/res"
-          for entry in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
-            DIR="${entry%%:*}"
-            SZ="${entry##*:}"
+          for DIR in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
             mkdir -p "$RES/$DIR"
-            if command -v magick >/dev/null 2>&1; then
-              magick "assets/images/logo.jpg" -resize "${SZ}x${SZ}!" "$RES/$DIR/ic_launcher.png"
-              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_foreground.png"
-              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_round.png"
-            elif command -v convert >/dev/null 2>&1; then
-              convert "assets/images/logo.jpg" -resize "${SZ}x${SZ}!" "$RES/$DIR/ic_launcher.png"
-              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_foreground.png"
-              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_round.png"
-            fi
+            cp -f "assets/android-icons/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher.png"
+            cp -f "assets/android-icons/$DIR/ic_launcher_round.png" "$RES/$DIR/ic_launcher_round.png"
+            cp -f "assets/android-icons/$DIR/ic_launcher_foreground.png" "$RES/$DIR/ic_launcher_foreground.png"
+            test -s "$RES/$DIR/ic_launcher.png"
+            test -s "$RES/$DIR/ic_launcher_foreground.png"
           done
-          if [ -f "$RES/values/ic_launcher_background.xml" ]; then
-            cat > "$RES/values/ic_launcher_background.xml" <<'XML'
+          mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
+          cat > "$RES/values/ic_launcher_background.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="ic_launcher_background">#070D1B</color>
           </resources>
           XML
-          fi
-          echo "✓ Launcher icons & dark navy background updated"
+          cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          XML
+          cp -f "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
+          echo "✓ Verified all custom ScamShield AI adaptive & legacy launcher icons!"
+
+      - name: Fix Android Status Bar & Edge-to-Edge Safe Area + Version Bump
+        run: |
+          set -euo pipefail
+          RES="android/app/src/main/res"
+          cat > "$RES/values/styles.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
+                  <item name="colorPrimary">#2563EB</item>
+                  <item name="colorPrimaryDark">#070D1B</item>
+                  <item name="colorAccent">#06B6D4</item>
+              </style>
+
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">#070D1B</item>
+                  <item name="android:statusBarColor">#070D1B</item>
+                  <item name="android:navigationBarColor">#070D1B</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:fitsSystemWindows">true</item>
+                  <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+              </style>
+
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@drawable/splash</item>
+                  <item name="android:statusBarColor">#070D1B</item>
+                  <item name="android:navigationBarColor">#070D1B</item>
+              </style>
+          </resources>
+          XML
+
+          # Patch MainActivity.java to enforce dark navy status/nav bars below edge-to-edge cutoff
+          cat > "android/app/src/main/java/com/scamshield/ai/MainActivity.java" <<'JAVA'
+          package com.scamshield.ai;
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.Window;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  Window window = getWindow();
+                  WindowCompat.setDecorFitsSystemWindows(window, true);
+                  window.setStatusBarColor(Color.parseColor("#070D1B"));
+                  window.setNavigationBarColor(Color.parseColor("#070D1B"));
+                  WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+                  if (controller != null) {
+                      controller.setAppearanceLightStatusBars(false);
+                      controller.setAppearanceLightNavigationBars(false);
+                  }
+              }
+          }
+          JAVA
+
+          # Sync versionName & increment versionCode in app/build.gradle
+          VER=$(node -p "require('./package.json').version")
+          sed -i 's/versionCode [0-9]\+/versionCode 2/' android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+          echo "✓ Applied safe-area status bar fix & versionCode 2 ($VER)"
 
       - name: Build Debug APK
         working-directory: android
@@ -101,12 +170,9 @@ jobs:
           name: ScamShield AI v${{ steps.apk_meta.outputs.version }}
           body: |
             ## ScamShield AI v${{ steps.apk_meta.outputs.version }} — Android APK
-            Download **${{ steps.apk_meta.outputs.file }}** below and install it on Android.
+            Download **${{ steps.apk_meta.outputs.file }}** below.
 
-            ### Included Features (Works 100% Offline On-Device!)
-            - **AI Message Checker:** English, Hindi (Devanagari & Hinglish), and Assamese risk detection with automatic OTP/PIN/password masking & prompt-injection defense.
-            - **AI Link Checker:** HTTPS warning, lookalike brand detection, shortened URL warnings, `@` obfuscation, punycode, and local malicious signature checks.
-            - **AI Job Checker:** Registration/deposit fee warnings, unrealistic salary detection, personal HR email checks, and brand website spoofing checks.
-            - **Dashboard, History & Saved Reports:** Total checks, active scam alerts, search/filter/delete history, and JSON report export stored locally on device.
-            - **Scam Awareness Centre & Settings:** 7 safety guides, Dark Navy / Light / System themes, and EN/HI/AS language switcher.
-            - **Disclaimer:** Evidence-based risk assessment — never declares any message, link, or job offer 100% genuine or fake.
+            ### What's Fixed in v1.0.1
+            - **No Status Bar Overlap:** Fixed Android 15/16 edge-to-edge bleed so the top header sits cleanly below the clock, WiFi, 5G & battery icons (plus bottom gesture bar safe-area padding).
+            - **Exact Custom Shield Launcher Icon:** Pre-generated pixel-crisp adaptive & legacy launcher icons matching the dark navy, electric blue & cyan ScamShield AI shield emblem (zero cropping, zero default robot icon).
+            - **Cleaner Mobile Header:** Spacious top bar layout with zero crowding on narrow Android screens.
