@@ -309,12 +309,26 @@
     return out.slice(0, 10);
   }
 
+  function simpleHash(str) {
+    // Lightweight deterministic client hash strictly for offline APK demo storage
+    let h1 = 0xdeadbeef ^ str.length;
+    let h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+
   function loadDb() {
     const now = new Date().toISOString();
     const fallback = {
       users: [
-        { id: 1, name: "Riya Sharma", email: "demo@scamshield.local", role: "user", plan: "Free", language: "en", theme: "dark", privacy_save_history: true, privacy_redact_otp: true, created_at: now },
-        { id: 2, name: "Security Admin", email: "admin@scamshield.local", role: "admin", plan: "Business", language: "en", theme: "dark", privacy_save_history: true, privacy_redact_otp: true, created_at: now },
+        { id: 1, name: "Riya Sharma", email: "demo@scamshield.local", pw_hash: simpleHash("ShieldUser!2026"), role: "user", plan: "Free", language: "en", theme: "dark", privacy_save_history: true, privacy_redact_otp: true, created_at: now },
+        { id: 2, name: "Security Admin", email: "admin@scamshield.local", pw_hash: simpleHash("ShieldAdmin!2026"), role: "admin", plan: "Business", language: "en", theme: "dark", privacy_save_history: true, privacy_redact_otp: true, created_at: now },
       ],
       sessionUserId: null,
       scans: [],
@@ -343,7 +357,18 @@
     };
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return { ...fallback, ...JSON.parse(raw) };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const merged = { ...fallback, ...parsed };
+        // Ensure legacy stored demo users have password hashes
+        merged.users = (merged.users || []).map((u) => {
+          if (u.pw_hash) return u;
+          if (u.email === "demo@scamshield.local") return { ...u, pw_hash: simpleHash("ShieldUser!2026") };
+          if (u.email === "admin@scamshield.local") return { ...u, pw_hash: simpleHash("ShieldAdmin!2026") };
+          return u;
+        });
+        return merged;
+      }
     } catch {}
     return fallback;
   }
@@ -752,12 +777,18 @@
         active_patterns: db.patterns.filter((p) => p.is_active).length,
       };
     }
+    const sanitizeUser = (u) => {
+      if (!u) return null;
+      const { pw_hash, ...safe } = u;
+      return safe;
+    };
+
     if (method === "GET" && path === "/api/auth/me") {
       if (!user) return { authenticated: false, user: null };
       const uScans = db.scans.filter((s) => s.user_id === user.id);
       return {
         authenticated: true,
-        user,
+        user: sanitizeUser(user),
         stats: {
           total_scans: uScans.length,
           saved_reports: uScans.filter((s) => s.is_saved).length,
@@ -767,21 +798,27 @@
     }
     if (method === "POST" && path === "/api/auth/login") {
       const email = String(body.email || "").trim().toLowerCase();
+      const password = String(body.password || "");
       const found = db.users.find((u) => u.email.toLowerCase() === email);
-      if (!found) throw Object.assign(new Error("Offline demo account not found. Try demo@scamshield.local or Create Account."), { status: 401 });
+      if (!found || !password || (found.pw_hash && found.pw_hash !== simpleHash(password))) {
+        throw Object.assign(new Error("Invalid email or password. Try the Demo User button or Create Account."), { status: 401 });
+      }
       db.sessionUserId = found.id;
       saveDb(db);
-      return { ok: true, user: found };
+      return { ok: true, user: sanitizeUser(found) };
     }
     if (method === "POST" && path === "/api/auth/signup") {
       const email = String(body.email || "").trim().toLowerCase();
       const name = String(body.name || "").trim();
+      const password = String(body.password || "");
       if (name.length < 2 || !email.includes("@")) throw Object.assign(new Error("Enter a valid name and email."), { status: 400 });
+      if (password.length < 8) throw Object.assign(new Error("Password must be at least 8 characters long."), { status: 400 });
       if (db.users.some((u) => u.email.toLowerCase() === email)) throw Object.assign(new Error("Account already exists on this device."), { status: 409 });
       const newUser = {
         id: Date.now(),
         name,
         email,
+        pw_hash: simpleHash(password),
         role: "user",
         plan: "Free",
         language: body.language || "en",
@@ -793,7 +830,7 @@
       db.users.push(newUser);
       db.sessionUserId = newUser.id;
       saveDb(db);
-      return { ok: true, user: newUser };
+      return { ok: true, user: sanitizeUser(newUser) };
     }
     if (method === "POST" && path === "/api/auth/logout") {
       db.sessionUserId = null;

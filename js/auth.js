@@ -55,8 +55,11 @@
           });
           if (res.user?.language) applyLanguage(res.user.language);
           showToast(`Welcome back, ${res.user.name}!`, "success");
-          const target = res.user.role === "admin" ? "pages/admin.html" : "dashboard.html";
-          setTimeout(() => { window.location.href = `${rootPrefix()}${target}`; }, 400);
+          const params = new URLSearchParams(window.location.search);
+          const rawNext = params.get("next") || "";
+          const safeNext = /^([a-z0-9_-]+\.html|pages\/[a-z0-9_-]+\.html)$/i.test(rawNext) ? rawNext : "";
+          const target = safeNext || (res.user.role === "admin" ? "pages/admin.html" : "dashboard.html");
+          setTimeout(() => { window.location.href = `${rootPrefix()}${target}`; }, 350);
         } catch (err) {
           showError(err.message);
         } finally {
@@ -87,8 +90,8 @@
             body: JSON.stringify({ name, email, language, password }),
           });
           applyLanguage(language);
-          showToast("Account created! Redirecting to dashboard…", "success");
-          setTimeout(() => { window.location.href = `${rootPrefix()}dashboard.html`; }, 450);
+          showToast("Account created! Opening dashboard…", "success");
+          setTimeout(() => { window.location.href = `${rootPrefix()}dashboard.html`; }, 400);
         } catch (err) {
           showError(err.message);
         } finally {
@@ -137,7 +140,7 @@
         try {
           await api("/api/auth/logout", { method: "POST", body: "{}" });
           showToast("Signed out cleanly.", "info");
-          setTimeout(() => { window.location.href = `${rootPrefix()}index.html`; }, 350);
+          setTimeout(() => { window.location.href = `${rootPrefix()}login.html`; }, 350);
         } catch (err) {
           showToast(err.message, "error");
         }

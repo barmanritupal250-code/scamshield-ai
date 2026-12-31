@@ -372,64 +372,42 @@
         if (counter) counter.textContent = `${textArea.value.length} / 10000`;
       });
 
-      // Consent-gated screenshot local preview (NEVER permanently uploaded)
+      // Consent-gated Screenshot OCR Scam Scanner (Tesseract.js, zero permanent storage)
       const consent = document.getElementById("screenshot-consent");
       const fileInput = document.getElementById("screenshot-input");
+      const ocrBtn = document.getElementById("ocr-scan-btn");
+      const rescanBtn = document.getElementById("ocr-rescan-btn");
+      const progressWrap = document.getElementById("ocr-progress-wrap");
+      const statusText = document.getElementById("ocr-status-text");
+      const pctText = document.getElementById("ocr-pct-text");
+      const progressBar = document.getElementById("ocr-progress-bar");
       const previewWrap = document.getElementById("screenshot-preview-wrap");
       const previewImg = document.getElementById("screenshot-preview");
       const removeBtn = document.getElementById("remove-screenshot-btn");
+      const uploadZone = document.getElementById("screenshot-zone");
       let activeObjectUrl = null;
+      let activeFile = null;
       let attachedName = "";
 
-      const clearScreenshot = () => {
-        if (activeObjectUrl) {
-          URL.revokeObjectURL(activeObjectUrl);
-          activeObjectUrl = null;
-        }
-        attachedName = "";
-        if (fileInput) fileInput.value = "";
-        if (previewWrap) previewWrap.hidden = true;
-        if (previewImg) previewImg.removeAttribute("src");
-      };
-
-      consent?.addEventListener("change", () => {
-        fileInput.disabled = !consent.checked;
-        if (!consent.checked) clearScreenshot();
-      });
-
-      fileInput?.addEventListener("change", () => {
-        const file = fileInput.files?.[0];
-        if (!file) {
-          clearScreenshot();
-          return;
-        }
-        if (!file.type.startsWith("image/")) {
-          showToast("Please select a PNG, JPEG, or WebP image.", "warning");
-          clearScreenshot();
-          return;
-        }
-        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
-        activeObjectUrl = URL.createObjectURL(file);
-        attachedName = file.name;
-        previewImg.src = activeObjectUrl;
-        previewWrap.hidden = false;
-        showToast("Screenshot previewed locally only — not permanently stored.", "info");
-      });
-
-      removeBtn?.addEventListener("click", clearScreenshot);
-
-      msgForm.addEventListener("reset", () => {
-        setTimeout(() => {
-          if (counter) counter.textContent = "0 / 10000";
-          clearScreenshot();
+      const loadTesseract = () =>
+        new Promise((resolve, reject) => {
+          if (window.Tesseract && typeof window.Tesseract.recognize === "function") {
+            return resolve(window.Tesseract);
+          }
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          script.crossOrigin = "anonymous";
+          script.onload = () =>
+            window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR library did not initialize."));
+          script.onerror = () =>
+            reject(new Error("OCR engine could not load right now (check internet connection) — you can paste the text manually."));
+          document.head.appendChild(script);
         });
-      });
 
-      msgForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
+      const runMessageScan = async () => {
         if (!textArea.value.trim()) {
           textArea.focus();
-          showToast("Please paste a message to analyze.", "warning");
+          showToast("Please paste a message or scan a screenshot first.", "warning");
           return;
         }
         const btn = document.getElementById("msg-submit-btn");
@@ -442,20 +420,156 @@
             body: JSON.stringify({
               message: textArea.value,
               language: document.getElementById("msg-lang").value,
-              channel: document.getElementById("msg-channel").value,
+              channel: attachedName ? `${document.getElementById("msg-channel").value} (Screenshot OCR)` : document.getElementById("msg-channel").value,
               has_screenshot: Boolean(attachedName),
               screenshot_name: attachedName,
               skip_history: document.getElementById("msg-skip-history").checked,
             }),
           });
           renderRiskReport(container, report);
-          showToast("Message inspection complete.", "success");
+          showToast("Risk report ready.", "success");
+          container.scrollIntoView({ behavior: "smooth", block: "nearest" });
         } catch (err) {
           showToast(err.message, "error");
         } finally {
           btn.disabled = false;
           btn.textContent = "Check Message";
         }
+      };
+
+      const clearScreenshot = () => {
+        if (activeObjectUrl) {
+          URL.revokeObjectURL(activeObjectUrl);
+          activeObjectUrl = null;
+        }
+        activeFile = null;
+        attachedName = "";
+        if (fileInput) fileInput.value = "";
+        if (previewWrap) previewWrap.hidden = true;
+        if (progressWrap) progressWrap.hidden = true;
+        if (previewImg) previewImg.removeAttribute("src");
+        if (ocrBtn) ocrBtn.disabled = true;
+      };
+
+      const setProgress = (label, pct) => {
+        if (!progressWrap) return;
+        progressWrap.hidden = false;
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        if (statusText) statusText.textContent = label;
+        if (pctText) pctText.textContent = `${p}%`;
+        if (progressBar) progressBar.style.inlineSize = `${p}%`;
+      };
+
+      const runScreenshotOcr = async () => {
+        if (!consent?.checked) {
+          showToast("Please check the consent box first.", "warning");
+          consent?.focus();
+          return;
+        }
+        if (!activeFile) {
+          showToast("Choose a screenshot image first.", "warning");
+          return;
+        }
+        if (ocrBtn) ocrBtn.disabled = true;
+        if (rescanBtn) rescanBtn.disabled = true;
+        try {
+          setProgress("Loading OCR reader…", 10);
+          const Tesseract = await loadTesseract();
+          const selectedLang = document.getElementById("msg-lang")?.value || "en";
+          const ocrLang = selectedLang === "hi" ? "hin+eng" : selectedLang === "as" ? "ben+eng" : "eng";
+          setProgress("Reading text from screenshot…", 25);
+          const result = await Tesseract.recognize(activeFile, ocrLang, {
+            logger: (m) => {
+              if (m && typeof m.progress === "number" && m.status) {
+                const label = m.status.includes("recogniz")
+                  ? "Extracting words from screenshot…"
+                  : m.status.includes("load")
+                    ? "Loading language pack…"
+                    : "Processing image…";
+                setProgress(label, 20 + m.progress * 75);
+              }
+            },
+          });
+          const extracted = (result?.data?.text || "").trim();
+          if (!extracted || extracted.length < 3) {
+            setProgress("No readable text detected", 100);
+            showToast("Could not read clear text from this screenshot. Try a sharper crop or paste text below.", "warning");
+            return;
+          }
+          setProgress("Text extracted — analyzing scam signals…", 100);
+          textArea.value = extracted.slice(0, 10000);
+          textArea.dispatchEvent(new Event("input", { bubbles: true }));
+          showToast(`Read ${extracted.length} characters from screenshot!`, "success");
+          await runMessageScan();
+        } catch (err) {
+          showToast(err.message || "Screenshot OCR failed.", "error");
+          if (progressWrap) progressWrap.hidden = true;
+        } finally {
+          if (ocrBtn) ocrBtn.disabled = !activeFile;
+          if (rescanBtn) rescanBtn.disabled = false;
+        }
+      };
+
+      const acceptFile = (file) => {
+        if (!file) {
+          clearScreenshot();
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          showToast("Please select a PNG, JPEG, or WebP screenshot.", "warning");
+          clearScreenshot();
+          return;
+        }
+        if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+        activeObjectUrl = URL.createObjectURL(file);
+        activeFile = file;
+        attachedName = file.name;
+        previewImg.src = activeObjectUrl;
+        previewWrap.hidden = false;
+        if (ocrBtn) ocrBtn.disabled = false;
+        showToast("Screenshot loaded — tap 'Scan Screenshot' to read & analyze.", "info");
+      };
+
+      consent?.addEventListener("change", () => {
+        fileInput.disabled = !consent.checked;
+        if (!consent.checked) clearScreenshot();
+        else if (activeFile && ocrBtn) ocrBtn.disabled = false;
+      });
+
+      fileInput?.addEventListener("change", () => acceptFile(fileInput.files?.[0]));
+      ocrBtn?.addEventListener("click", runScreenshotOcr);
+      rescanBtn?.addEventListener("click", runScreenshotOcr);
+      removeBtn?.addEventListener("click", clearScreenshot);
+
+      // Drag & drop support
+      uploadZone?.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("is-dragover");
+      });
+      uploadZone?.addEventListener("dragleave", () => uploadZone.classList.remove("is-dragover"));
+      uploadZone?.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("is-dragover");
+        if (!consent?.checked) {
+          showToast("Please check the consent box first before dropping a screenshot.", "warning");
+          return;
+        }
+        acceptFile(e.dataTransfer?.files?.[0]);
+      });
+
+      // Override submit handler below to reuse runMessageScan
+      msgForm._runMessageScan = runMessageScan;
+
+      msgForm.addEventListener("reset", () => {
+        setTimeout(() => {
+          if (counter) counter.textContent = "0 / 10000";
+          clearScreenshot();
+        });
+      });
+
+      msgForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await runMessageScan();
       });
     }
   }

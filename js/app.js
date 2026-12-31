@@ -483,6 +483,30 @@
         );
       }
     }
+
+    // Mandatory Login Gate: users must sign in before using ScamShield AI
+    const pageType = document.body?.dataset?.page || "";
+    const isAuthPage = pageType === "login" || pageType === "signup";
+    if (!currentAuth.authenticated && !isAuthPage) {
+      const currentRel = window.location.pathname.includes("/pages/")
+        ? `pages/${window.location.pathname.split("/pages/")[1]}`
+        : (window.location.pathname.split("/").pop() || "dashboard.html");
+      const nextTarget = currentRel === "index.html" ? "dashboard.html" : currentRel;
+      window.location.replace(`${prefix}login.html?next=${encodeURIComponent(nextTarget)}`);
+      return currentAuth;
+    }
+    if (currentAuth.authenticated && isAuthPage) {
+      const params = new URLSearchParams(window.location.search);
+      const rawNext = params.get("next") || "dashboard.html";
+      const safeNext = /^([a-z0-9_-]+\.html|pages\/[a-z0-9_-]+\.html)$/i.test(rawNext) ? rawNext : "dashboard.html";
+      window.location.replace(`${prefix}${safeNext}`);
+      return currentAuth;
+    }
+
+    // Reveal body once auth check passes
+    document.body.style.visibility = "visible";
+    document.body.style.opacity = "1";
+
     window.dispatchEvent(new CustomEvent("ss-auth-ready", { detail: currentAuth }));
     return currentAuth;
   }

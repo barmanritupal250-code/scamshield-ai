@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
   <title>Create Account — ScamShield AI</title>
-  <meta name="description" content="Sign up for a free ScamShield AI account to save reports, manage scan history, and customize language and privacy preferences.">
+  <meta name="description" content="Sign up for a free ScamShield AI account to scan messages, screenshots, links, and job offers.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,23 +20,17 @@
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="site-logo" href="index.html">
+      <div class="site-logo">
         <img src="assets/images/logo.jpg" alt="" width="34" height="34">
         <span>ScamShield <span class="logo-accent">AI</span></span>
-      </a>
-      <nav class="site-nav" aria-label="Primary">
-        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu" aria-label="Menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          <span>Menu</span>
-        </button>
-        <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="index.html" data-i18n="nav_home">Home</a></li>
-          <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
-          <li><a href="pages/message-checker.html" data-i18n="nav_msg">Message Check</a></li>
-          <li><a href="pages/awareness.html" data-i18n="nav_awareness">Awareness</a></li>
-        </ul>
-      </nav>
+      </div>
       <div class="header-actions">
+        <label for="lang-switcher" class="visually-hidden">Language</label>
+        <select id="lang-switcher" class="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="as">অসমীয়া</option>
+        </select>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -49,10 +43,10 @@
     <div class="container auth-layout">
       <div class="card auth-card">
         <div class="auth-brand">
-          <img src="assets/images/logo.jpg" alt="" width="42" height="42">
+          <img src="assets/images/logo.jpg" alt="ScamShield AI logo" width="48" height="48">
           <div>
             <h1 style="font-size:1.45rem;">Create Free Account</h1>
-            <p class="field-hint">Save reports & control your scan privacy</p>
+            <p class="field-hint">Sign up to unlock message, screenshot, link & job scanners</p>
           </div>
         </div>
 
@@ -89,7 +83,7 @@
             <span id="signup-pw-err" class="error-msg">Password must be at least 8 characters long.</span>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg" id="signup-submit-btn">Create Account</button>
+          <button type="submit" class="btn btn-primary btn-lg" id="signup-submit-btn">Create Account & Enter</button>
         </form>
 
         <div class="auth-footer">

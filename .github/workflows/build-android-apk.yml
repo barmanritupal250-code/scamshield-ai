@@ -132,7 +132,7 @@ jobs:
           JAVA
 
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 3/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 4/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -175,12 +175,10 @@ jobs:
           body: |
             ## ScamShield AI v${{ steps.pkg.outputs.version }} — Android APK + AAB
             - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on Android.
-            - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before submitting to Google Play Console).
+            - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before Play Console upload).
 
-            ### Full Technology Plan Included
-            - **Frontend:** HTML + CSS + JavaScript (Dark Navy / Electric Blue / Cyan theme, EN/HI/AS, safe-area inset fixed)
-            - **Mobile conversion:** Capacitor 7 (Android + iOS configured, custom shield adaptive launcher icon)
-            - **Backend:** Python + FastAPI (`backend/fastapi_app.py` + `backend/requirements.txt`, OpenAPI `/docs`)
-            - **Database:** Supabase PostgreSQL schema with strict Row-Level Security (`supabase/schema.sql`)
-            - **AI:** Backend-only AI API hook (`GEMINI_API_KEY` / `OPENAI_API_KEY`) with prompt-injection defense + offline on-device engine fallback
-            - **iOS / App Store:** Capacitor iOS GitHub Actions workflow (`.github/workflows/build-ios.yml`) ready for macOS Xcode builds & Apple Developer signing
+            ### What's New in v1.2.0
+            - **Mandatory Login First:** App opens directly on the **Sign In / Create Account** screen — users must sign in before accessing the dashboard or scanners (password-verified local auth in offline mode).
+            - **Real Screenshot OCR Scam Scanner:** Upload a WhatsApp/SMS/payment screenshot with consent — ScamShield AI extracts the text via Tesseract.js (EN / HI / AS), auto-masks OTP/PIN/passwords, and generates a full evidence-based risk report automatically.
+            - **Dashboard Shortcut:** Added **Scan Screenshot** quick button right on the Dashboard.
+            - **Retained v1.1.0/v1.0.1 Fixes:** Android status bar safe-area padding, exact dark-navy blue/cyan adaptive shield launcher icon, FastAPI backend, Supabase RLS schema, and Capacitor iOS workflow.

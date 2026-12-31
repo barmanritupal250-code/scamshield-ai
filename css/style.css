@@ -115,6 +115,12 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: clip;
+  transition: opacity 150ms ease;
+}
+
+body:not([data-page="login"]):not([data-page="signup"]) {
+  visibility: hidden;
+  opacity: 0;
 }
 
 img,
