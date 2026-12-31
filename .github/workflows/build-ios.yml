@@ -1,0 +1,59 @@
+name: Build iOS (Capacitor / Xcode)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build clean web bundle (./www)
+        run: npm run build:www
+
+      - name: Generate Capacitor iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Copy 1024x1024 App Store Icon
+        run: |
+          python3 - <<'PY' || true
+          import os
+          from PIL import Image
+          src = Image.open("assets/images/logo.jpg").convert("RGB")
+          dest = "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+          if os.path.isdir(os.path.dirname(dest)):
+              src.resize((1024, 1024), Image.LANCZOS).save(dest)
+              print("✓ Updated iOS AppIcon 1024x1024")
+          PY
+
+      - name: Build Unsigned iOS Simulator App (Xcode Verification)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload Unsigned iOS App Bundle Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScamShieldAI-iOS-Simulator-Build
+          path: ios/App/build/Build/Products/Debug-iphonesimulator/App.app

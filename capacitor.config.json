@@ -5,11 +5,16 @@
   "bundledWebRuntime": false,
   "backgroundColor": "#070D1B",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
   },
   "android": {
     "backgroundColor": "#070D1B",
     "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#070D1B",
+    "contentInset": "automatic"
   },
   "plugins": {
     "StatusBar": {

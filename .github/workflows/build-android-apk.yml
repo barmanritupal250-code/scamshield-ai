@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK & AAB
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -104,7 +104,6 @@ jobs:
           </resources>
           XML
 
-          # Patch MainActivity.java to enforce dark navy status/nav bars below edge-to-edge cutoff
           cat > "android/app/src/main/java/com/scamshield/ai/MainActivity.java" <<'JAVA'
           package com.scamshield.ai;
 
@@ -132,47 +131,56 @@ jobs:
           }
           JAVA
 
-          # Sync versionName & increment versionCode in app/build.gradle
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 2/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 3/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
-          echo "✓ Applied safe-area status bar fix & versionCode 2 ($VER)"
 
-      - name: Build Debug APK
+      - name: Build Debug APK & Release AAB
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug bundleRelease --no-daemon
 
-      - name: Package APK
-        id: apk_meta
+      - name: Package APK & AAB
+        id: pkg
         run: |
           VER=$(node -p "require('./package.json').version")
-          FILE="ScamShieldAI-v${VER}.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$FILE"
-          ls -lh "$FILE"
+          APK="ScamShieldAI-v${VER}.apk"
+          AAB="ScamShieldAI-v${VER}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$AAB"
+          ls -lh "$APK" "$AAB"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "aab=$AAB" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK Artifact
+      - name: Upload APK & AAB Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ScamShieldAI-APK
-          path: ${{ steps.apk_meta.outputs.file }}
+          name: ScamShieldAI-Android-APK-AAB
+          path: |
+            ${{ steps.pkg.outputs.apk }}
+            ${{ steps.pkg.outputs.aab }}
 
-      - name: Publish GitHub Release APK (on tag)
+      - name: Publish GitHub Release (APK + AAB on tag)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.apk_meta.outputs.file }}
+          files: |
+            ${{ steps.pkg.outputs.apk }}
+            ${{ steps.pkg.outputs.aab }}
           generate_release_notes: true
-          name: ScamShield AI v${{ steps.apk_meta.outputs.version }}
+          name: ScamShield AI v${{ steps.pkg.outputs.version }}
           body: |
-            ## ScamShield AI v${{ steps.apk_meta.outputs.version }} — Android APK
-            Download **${{ steps.apk_meta.outputs.file }}** below.
+            ## ScamShield AI v${{ steps.pkg.outputs.version }} — Android APK + AAB
+            - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on Android.
+            - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before submitting to Google Play Console).
 
-            ### What's Fixed in v1.0.1
-            - **No Status Bar Overlap:** Fixed Android 15/16 edge-to-edge bleed so the top header sits cleanly below the clock, WiFi, 5G & battery icons (plus bottom gesture bar safe-area padding).
-            - **Exact Custom Shield Launcher Icon:** Pre-generated pixel-crisp adaptive & legacy launcher icons matching the dark navy, electric blue & cyan ScamShield AI shield emblem (zero cropping, zero default robot icon).
-            - **Cleaner Mobile Header:** Spacious top bar layout with zero crowding on narrow Android screens.
+            ### Full Technology Plan Included
+            - **Frontend:** HTML + CSS + JavaScript (Dark Navy / Electric Blue / Cyan theme, EN/HI/AS, safe-area inset fixed)
+            - **Mobile conversion:** Capacitor 7 (Android + iOS configured, custom shield adaptive launcher icon)
+            - **Backend:** Python + FastAPI (`backend/fastapi_app.py` + `backend/requirements.txt`, OpenAPI `/docs`)
+            - **Database:** Supabase PostgreSQL schema with strict Row-Level Security (`supabase/schema.sql`)
+            - **AI:** Backend-only AI API hook (`GEMINI_API_KEY` / `OPENAI_API_KEY`) with prompt-injection defense + offline on-device engine fallback
+            - **iOS / App Store:** Capacitor iOS GitHub Actions workflow (`.github/workflows/build-ios.yml`) ready for macOS Xcode builds & Apple Developer signing

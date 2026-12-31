@@ -1,28 +1,45 @@
 # ScamShield AI — "Check Before You Trust."
 
-Evidence-based scam risk assessment platform built with HTML, CSS, vanilla JavaScript, and a zero-dependency Python 3.12 backend (SQLite + `scrypt` auth + HttpOnly sessions).
+Evidence-based scam risk assessment platform supporting English, Hindi (Devanagari & Hinglish), and Assamese. Never declares any message, link, or job offer 100% genuine or fake.
+
+## Technology Plan
+
+| Layer | Technology | Implementation |
+| --- | --- | --- |
+| **Frontend** | HTML + CSS + JavaScript | `index.html`, `dashboard.html`, `pages/*`, `css/*`, `js/*` (safe-area & responsive mobile bottom nav) |
+| **Mobile conversion** | Capacitor 7 | `capacitor.config.json`, `scripts/prepare-www.mjs`, custom shield launcher icons (`assets/android-icons/`) |
+| **Backend** | Python + FastAPI | `backend/fastapi_app.py` + `backend/requirements.txt` (OpenAPI `/docs`; zero-dependency `backend/server.py` also included) |
+| **Database** | Supabase (PostgreSQL + RLS) | `supabase/schema.sql` (7 tables with strict Row-Level Security & admin guard) |
+| **AI** | Server-side AI API | `backend/ai_analyzer.py` (`GEMINI_API_KEY` / `OPENAI_API_KEY` env vars, prompt-injection isolated, offline JS fallback on mobile) |
+| **Android distribution** | APK + AAB | `.github/workflows/build-android-apk.yml` (publishes both `ScamShieldAI-v*.apk` & `ScamShieldAI-v*.aab`) |
+| **iPhone distribution** | iOS build + App Store | `.github/workflows/build-ios.yml` (`macos-latest` Capacitor Xcode build ready for Apple Developer signing / TestFlight / App Store Connect) |
 
 ## Run Locally
 
+### Option A — FastAPI + Supabase (Production Stack)
+```bash
+pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env   # set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEY / OPENAI_API_KEY
+uvicorn backend.fastapi_app:app --host 0.0.0.0 --port 8080
+```
+Open `http://localhost:8080` (API docs at `http://localhost:8080/docs`).
+
+### Option B — Zero-Dependency Local Preview (SQLite)
 ```bash
 python3 backend/server.py
 ```
 
-Open `http://localhost:8080` in your browser.
-
-### Optional Server-Side Gemini API Enhancement
-Set `GEMINI_API_KEY` as a backend environment variable (never in frontend JS) to enable hybrid AI explanations. Without it, ScamShield AI runs entirely in **Local Privacy Mode** with zero external data sharing.
-
-## Demo Accounts (Local SQLite)
+## Demo Accounts (Local SQLite / Offline APK)
 - **Standard User:** `demo@scamshield.local` / `ShieldUser!2026`
 - **Admin Console:** `admin@scamshield.local` / `ShieldAdmin!2026`
 
-## Key Security & Privacy Controls
-- Never declares a message/link/job 100% genuine or fake — always provides evidence-based risk signals (capped at `95/95`).
-- Automatically masks OTPs, PINs, CVVs, passwords, card-like numbers, and 12-digit ID numbers before analysis.
-- Treats suspicious message text strictly as **untrusted data** (prompt-injection safe).
-- Screenshots require explicit consent and are previewed locally in memory only — never permanently uploaded or stored.
-- URL checks include SSRF guards blocking private/loopback/reserved IP probing and explicitly remind users that HTTPS does NOT guarantee safety.
-- Strict server-side RBAC on `/api/admin/*` endpoints.
-- Zero unsafe `innerHTML` rendering in client JS; all dynamic text uses safe DOM text nodes.
-- Security headers enforced (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+## Mobile Builds (GitHub Actions)
+- **Android APK + AAB:** Pushing a `v*` tag triggers `Build Android APK & AAB` and publishes both `ScamShieldAI-v*.apk` (direct install) and `ScamShieldAI-v*.aab` (sign with your upload keystore for Google Play Console).
+- **iPhone / iOS:** Pushing a `v*` tag triggers `Build iOS (Capacitor / Xcode)` on `macos-latest` to verify the Capacitor Xcode build. To publish on the App Store, open `ios/App/App.xcworkspace` in Xcode on a Mac with an Apple Developer account, configure signing, archive, and upload to App Store Connect / TestFlight.
+
+## Security & Privacy Controls
+- Never scans or stores raw OTPs, PINs, CVVs, passwords, or card/Aadhaar-like numbers (auto-redacted).
+- Treats suspicious message text strictly as **untrusted data** (prompt-injection defense).
+- Screenshots require explicit consent and are previewed locally only — never permanently stored.
+- URL checks enforce SSRF guards and explicitly remind users that HTTPS alone does not mean a site is safe.
+- API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) live strictly in backend env vars — never in frontend JS.
