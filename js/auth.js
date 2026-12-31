@@ -1,9 +1,13 @@
 /**
- * ScamShield AI — Authentication & OAuth Logic (auth.js)
- * Supports:
- * 1. Google, Apple, and GitHub OAuth via Supabase Auth (PKCE redirect flow)
- * 2. Email + Password Sign In & Sign Up (Supabase when configured, local verified offline engine otherwise)
- * 3. Honest in-app OAuth configuration modal when Supabase credentials aren't set yet
+ * ScamShield AI — Authentication & Real OAuth Flow (auth.js)
+ * Features:
+ * 1. Google / Gmail Account Picker (`prompt: 'select_account'`) so users see ALL their Gmail accounts
+ *    and choose whichever email they want to sign in with.
+ * 2. Standard Sign in with Apple (`scopes: 'name email'`) just like other iOS/Android apps.
+ * 3. GitHub OAuth & Email/Password authentication via Supabase Auth PKCE.
+ * 4. Native Android/iOS system browser flow (@capacitor/browser + @capacitor/app deep-link listener)
+ *    so Google NEVER blocks login with `403 disallowed_useragent` inside WebView.
+ * 5. Clear in-app Supabase OAuth configuration dialog when project keys aren't set yet.
  */
 
 (() => {
@@ -82,36 +86,68 @@
     return { name, email, provider };
   }
 
+  async function completeOAuthRedirectUrl(rawUrl, rootPrefix, showToast) {
+    const client = await getSupabaseClient();
+    if (!client) return false;
+    try {
+      const parsed = new URL(rawUrl);
+      const code = parsed.searchParams.get("code");
+      const errDesc = parsed.searchParams.get("error_description") || parsed.searchParams.get("error");
+      if (errDesc) throw new Error(decodeURIComponent(errDesc.replace(/\+/g, " ")));
+      if (code) {
+        const { data, error } = await client.auth.exchangeCodeForSession(code);
+        if (error) throw error;
+        if (data?.session?.user) {
+          const u = syncSupabaseUserToLocal(data.session.user);
+          showToast(`Signed in as ${u?.email || data.session.user.email}!`, "success");
+          window.location.replace(`${rootPrefix()}dashboard.html`);
+          return true;
+        }
+      }
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      if (data?.session?.user) {
+        const u = syncSupabaseUserToLocal(data.session.user);
+        showToast(`Signed in as ${u?.email || data.session.user.email}!`, "success");
+        window.location.replace(`${rootPrefix()}dashboard.html`);
+        return true;
+      }
+    } catch (err) {
+      showError(err.message || "OAuth sign-in could not be completed.");
+    }
+    return false;
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
     const { api, showToast, applyLanguage, rootPrefix } = window.ScamShield;
 
     // ------------------------------------------------------------------
-    // 1. Handle returning Supabase OAuth callback (?code= or #access_token=)
+    // 1. Native Android/iOS Deep-Link Listener (com.scamshield.ai://login-callback)
     // ------------------------------------------------------------------
-    const hasOAuthCallback =
-      window.location.search.includes("code=") ||
-      window.location.hash.includes("access_token=");
-
-    if (hasOAuthCallback) {
+    if (isNativePlatform()) {
       try {
-        const client = await getSupabaseClient();
-        if (client) {
-          const { data, error } = await client.auth.getSession();
-          if (error) throw error;
-          if (data?.session?.user) {
-            const u = syncSupabaseUserToLocal(data.session.user);
-            showToast(`Signed in as ${u?.name || data.session.user.email}!`, "success");
-            window.location.replace(`${rootPrefix()}dashboard.html`);
-            return;
-          }
+        const CapApp = window.Capacitor?.Plugins?.App;
+        const CapBrowser = window.Capacitor?.Plugins?.Browser;
+        if (CapApp?.addListener) {
+          CapApp.addListener("appUrlOpen", async (event) => {
+            const url = event?.url || "";
+            if (!url.startsWith("com.scamshield.ai://login-callback")) return;
+            try { await CapBrowser?.close?.(); } catch {}
+            await completeOAuthRedirectUrl(url, rootPrefix, showToast);
+          });
         }
-      } catch (err) {
-        showError(err.message || "OAuth sign-in callback failed.");
-      }
+      } catch {}
     }
 
     // ------------------------------------------------------------------
-    // 2. OAuth Setup Modal (when Supabase URL / Anon Key aren't set yet)
+    // 2. Web OAuth Callback Handler (?code= or #access_token=)
+    // ------------------------------------------------------------------
+    if (window.location.search.includes("code=") || window.location.hash.includes("access_token=")) {
+      await completeOAuthRedirectUrl(window.location.href, rootPrefix, showToast);
+    }
+
+    // ------------------------------------------------------------------
+    // 3. OAuth Setup Modal (when Supabase URL / Anon Key aren't configured yet)
     // ------------------------------------------------------------------
     const setupDialog = document.getElementById("oauth-setup-dialog");
     const openCfgBtn = document.getElementById("open-oauth-config");
@@ -124,7 +160,16 @@
 
     function openOAuthDialog(providerName) {
       if (providerMsg && providerName) {
-        providerMsg.textContent = `To enable live "${providerName}" sign-in, connect your Supabase Auth project URL and Anon Key below.`;
+        if (providerName === "Google") {
+          providerMsg.textContent =
+            "To show your phone's real Gmail account list and let you pick any Gmail account securely, connect your Supabase Auth project with Google OAuth enabled.";
+        } else if (providerName === "Apple") {
+          providerMsg.textContent =
+            "To show the standard Sign in with Apple screen (just like other apps), connect your Supabase Auth project with Apple Services ID enabled.";
+        } else {
+          providerMsg.textContent =
+            `To enable live "${providerName}" sign-in, connect your Supabase Auth project URL and Anon Key below.`;
+        }
       }
       const cfg = window.ScamShieldSupabaseConfig?.getConfig?.();
       if (cfg) {
@@ -152,11 +197,14 @@
       }
       window.ScamShieldSupabaseConfig.saveConfig(url, anon);
       setupDialog?.close();
-      showToast("Supabase OAuth configured! Tap Google, Apple, or GitHub to sign in.", "success");
+      showToast("Supabase OAuth saved! Tap Google, Apple, or GitHub to sign in.", "success");
     });
 
     // ------------------------------------------------------------------
-    // 3. Social OAuth Buttons (Google, Apple, GitHub)
+    // 4. Social OAuth Buttons:
+    //    - Google: Always opens Gmail account chooser (prompt: 'select_account')
+    //    - Apple: Standard Sign in with Apple flow (scopes: 'name email')
+    //    - GitHub: Standard GitHub OAuth flow
     // ------------------------------------------------------------------
     const providerNames = { google: "Google", apple: "Apple", github: "GitHub" };
     document.querySelectorAll("[data-oauth-provider]").forEach((btn) => {
@@ -172,15 +220,50 @@
         btn.disabled = true;
         try {
           const client = await getSupabaseClient();
-          const redirectTo = isNativePlatform()
+          const native = isNativePlatform();
+          const redirectTo = native
             ? "com.scamshield.ai://login-callback"
             : `${window.location.origin}${window.location.pathname.includes("/pages/") ? "/pages/" : "/"}login.html`;
-          const { error } = await client.auth.signInWithOAuth({
+
+          const oauthOptions = {
+            redirectTo,
+            skipBrowserRedirect: native,
+          };
+          if (provider === "google") {
+            // Forces Google to list ALL Gmail accounts on the device/browser so user picks one!
+            oauthOptions.queryParams = {
+              prompt: "select_account",
+              access_type: "offline",
+            };
+          } else if (provider === "apple") {
+            // Standard Sign in with Apple experience requesting name & email
+            oauthOptions.scopes = "name email";
+          } else if (provider === "github") {
+            oauthOptions.scopes = "read:user user:email";
+          }
+
+          const { data, error } = await client.auth.signInWithOAuth({
             provider,
-            options: { redirectTo },
+            options: oauthOptions,
           });
           if (error) throw error;
-          showToast(`Redirecting to ${label} sign-in…`, "info");
+
+          if (native && data?.url) {
+            const CapBrowser = window.Capacitor?.Plugins?.Browser;
+            if (CapBrowser?.open) {
+              await CapBrowser.open({ url: data.url, presentationStyle: "popover" });
+            } else {
+              window.location.href = data.url;
+            }
+            showToast(
+              provider === "google"
+                ? "Choose any Gmail account in the browser to sign in."
+                : `Opening ${label} Sign-In…`,
+              "info"
+            );
+          } else {
+            showToast(`Redirecting to ${label} sign-in…`, "info");
+          }
         } catch (err) {
           showError(err.message || `${label} sign-in failed.`);
         } finally {
@@ -190,7 +273,7 @@
     });
 
     // ------------------------------------------------------------------
-    // 4. Email + Password Login Form
+    // 5. Email + Password Login Form
     // ------------------------------------------------------------------
     const loginForm = document.getElementById("login-form");
     if (loginForm) {
@@ -218,7 +301,6 @@
           const email = document.getElementById("login-email").value.trim();
           const password = document.getElementById("login-password").value;
 
-          // Use Supabase Email Auth when configured (and not local demo account)
           const cfg = window.ScamShieldSupabaseConfig?.getConfig?.();
           if (cfg?.configured && !email.endsWith("@scamshield.local")) {
             const client = await getSupabaseClient();
@@ -247,7 +329,7 @@
     }
 
     // ------------------------------------------------------------------
-    // 5. Email + Password Signup Form
+    // 6. Email + Password Signup Form
     // ------------------------------------------------------------------
     const signupForm = document.getElementById("signup-form");
     if (signupForm) {
@@ -298,7 +380,7 @@
     }
 
     // ------------------------------------------------------------------
-    // 6. Profile Page Hydration & Sign Out
+    // 7. Profile Page Hydration & Sign Out
     // ------------------------------------------------------------------
     const guestView = document.getElementById("profile-guest-view");
     const authView = document.getElementById("profile-auth-view");

@@ -127,9 +127,9 @@
       <button type="button" class="icon-btn" id="close-oauth-dialog" aria-label="Close dialog">✕</button>
     </div>
     <div class="dialog-body" style="display:grid;gap:0.9rem;">
-      <p id="oauth-setup-provider-msg">Real <strong>Google, Apple, and GitHub</strong> OAuth sign-in connects through your <strong>Supabase Auth</strong> project so credentials stay encrypted and secure.</p>
+      <p id="oauth-setup-provider-msg">Real <strong>Google (all Gmail accounts chooser)</strong>, standard <strong>Sign in with Apple</strong>, and <strong>GitHub</strong> login connect securely through <strong>Supabase Auth</strong> in your phone's system browser.</p>
       <ol class="steps-list">
-        <li><span class="step-num">1</span><span>Open Supabase Dashboard → <strong>Authentication → Providers</strong> and enable <strong>Google</strong>, <strong>Apple</strong>, and <strong>GitHub</strong>.</span></li>
+        <li><span class="step-num">1</span><span>Supabase Dashboard → <strong>Authentication → Providers</strong>: enable <strong>Google</strong> (Google Cloud OAuth Client ID &amp; Secret), <strong>Apple</strong> (Services ID + Team ID + Key), and <strong>GitHub</strong>.</span></li>
         <li><span class="step-num">2</span><span>Add Redirect URLs: <code>com.scamshield.ai://login-callback</code> (Android/iOS) and your web URL.</span></li>
         <li><span class="step-num">3</span><span>Paste your public Supabase Project URL and Anon Key below (or save them as GitHub Secrets <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code>).</span></li>
       </ol>

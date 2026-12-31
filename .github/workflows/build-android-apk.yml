@@ -160,7 +160,7 @@ jobs:
           JAVA
 
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 5/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 6/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -205,6 +205,8 @@ jobs:
             - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on Android.
             - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before Play Console upload).
 
-            ### What's New in v1.3.0
-            - **Google, Apple, GitHub & Email Sign-In / Sign-Up:** Added official-style OAuth buttons powered by **Supabase Auth PKCE**, plus Android deep-link callback (`com.scamshield.ai://login-callback`) and an in-app **Configure OAuth** setup dialog (works with Email/Demo offline immediately until Supabase keys are connected).
-            - **Retained v1.2.0/v1.1.0/v1.0.1 Features:** Mandatory login-first gate, real Tesseract.js screenshot OCR scam scanner (EN/HI/AS), status bar safe-area spacing, exact shield adaptive launcher icon, FastAPI backend, Supabase RLS schema, and iOS Capacitor workflow.
+            ### What's New in v1.4.0
+            - **Real Gmail Account Chooser (`prompt=select_account`):** Tapping **Continue with Google** opens the Android system browser (`@capacitor/browser`) showing ALL of your logged-in Gmail accounts so you can pick any email — avoiding Google's WebView `disallowed_useragent` block.
+            - **Standard Sign in with Apple (`scopes: name email`):** Opens Apple's standard Sign-In screen and returns directly to the app via `com.scamshield.ai://login-callback` (`@capacitor/app`).
+            - **PKCE Code Exchange:** Automatically closes the browser tab after login and exchanges the OAuth code cleanly for a session.
+            - **Setup Note:** Real Google, Apple, and GitHub logins require enabling those providers in your **Supabase Auth** project and entering `SUPABASE_URL` + `SUPABASE_ANON_KEY` (via GitHub Secrets or the in-app **Configure OAuth** dialog).
