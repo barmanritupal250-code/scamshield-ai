@@ -37,6 +37,15 @@ python3 backend/server.py
 - **Android APK + AAB:** Pushing a `v*` tag triggers `Build Android APK & AAB` and publishes both `ScamShieldAI-v*.apk` (direct install) and `ScamShieldAI-v*.aab` (sign with your upload keystore for Google Play Console).
 - **iPhone / iOS:** Pushing a `v*` tag triggers `Build iOS (Capacitor / Xcode)` on `macos-latest` to verify the Capacitor Xcode build. To publish on the App Store, open `ios/App/App.xcworkspace` in Xcode on a Mac with an Apple Developer account, configure signing, archive, and upload to App Store Connect / TestFlight.
 
+## Google, Apple, GitHub & Email Sign-In Setup
+ScamShield AI uses **Supabase Auth (PKCE)** for real OAuth login across Web, Android, and iOS:
+1. Run `supabase/schema.sql` in **Supabase Dashboard → SQL Editor**.
+2. Go to **Authentication → Providers** and enable **Google**, **Apple**, **GitHub**, and **Email**.
+3. Go to **Authentication → URL Configuration → Redirect URLs** and add:
+   - `com.scamshield.ai://login-callback` *(for Android APK & iOS app)*
+   - Your web origin (e.g. `http://localhost:8080/login.html` or your deployed domain)
+4. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (public anon key only — never `service_role`) as **GitHub Repository Secrets**, OR paste them directly inside the app's **Configure OAuth** dialog on the Sign In screen.
+
 ## Security & Privacy Controls
 - Never scans or stores raw OTPs, PINs, CVVs, passwords, or card/Aadhaar-like numbers (auto-redacted).
 - Treats suspicious message text strictly as **untrusted data** (prompt-injection defense).

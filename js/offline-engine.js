@@ -1006,5 +1006,33 @@
     throw Object.assign(new Error("Offline endpoint not implemented."), { status: 404 });
   }
 
-  window.ScamShieldOffline = { handle, analyzeMessage, analyzeUrl, analyzeJob };
+  function setExternalSession({ id, name, email, provider }) {
+    const db = loadDb();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    let user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
+    if (!user) {
+      user = {
+        id: id || Date.now(),
+        name: name || cleanEmail.split("@")[0] || "User",
+        email: cleanEmail,
+        provider: provider || "oauth",
+        role: "user",
+        plan: "Free",
+        language: "en",
+        theme: "dark",
+        privacy_save_history: true,
+        privacy_redact_otp: true,
+        created_at: new Date().toISOString(),
+      };
+      db.users.push(user);
+    } else if (provider) {
+      user.provider = provider;
+    }
+    db.sessionUserId = user.id;
+    saveDb(db);
+    const { pw_hash, ...safe } = user;
+    return safe;
+  }
+
+  window.ScamShieldOffline = { handle, setExternalSession, analyzeMessage, analyzeUrl, analyzeJob };
 })();

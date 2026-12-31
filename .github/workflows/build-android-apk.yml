@@ -36,12 +36,40 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build clean web bundle (./www)
-        run: npm run build:www
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          npm run build:www
+          if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_ANON_KEY:-}" ]; then
+            sed -i "s|__SUPABASE_URL__|${SUPABASE_URL}|g" www/js/supabase-config.js
+            sed -i "s|__SUPABASE_ANON_KEY__|${SUPABASE_ANON_KEY}|g" www/js/supabase-config.js
+            echo "✓ Injected Supabase OAuth config from GitHub Secrets"
+          fi
 
       - name: Generate Capacitor Android project
         run: |
           npx cap add android
           npx cap sync android
+
+      - name: Register Android OAuth Deep Link (com.scamshield.ai://login-callback)
+        run: |
+          python3 - <<'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f:
+              xml = f.read()
+          intent = """            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.scamshield.ai" android:host="login-callback" />
+            </intent-filter>"""
+          if "login-callback" not in xml and "</activity>" in xml:
+              xml = xml.replace("</activity>", intent + "\n        </activity>", 1)
+              with open(path, "w") as f:
+                  f.write(xml)
+          print("✓ Registered OAuth deep-link scheme com.scamshield.ai://login-callback")
+          PY
 
       - name: Apply Exact ScamShield AI Launcher Icons
         run: |
@@ -132,7 +160,7 @@ jobs:
           JAVA
 
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 4/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 5/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -177,8 +205,6 @@ jobs:
             - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on Android.
             - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before Play Console upload).
 
-            ### What's New in v1.2.0
-            - **Mandatory Login First:** App opens directly on the **Sign In / Create Account** screen — users must sign in before accessing the dashboard or scanners (password-verified local auth in offline mode).
-            - **Real Screenshot OCR Scam Scanner:** Upload a WhatsApp/SMS/payment screenshot with consent — ScamShield AI extracts the text via Tesseract.js (EN / HI / AS), auto-masks OTP/PIN/passwords, and generates a full evidence-based risk report automatically.
-            - **Dashboard Shortcut:** Added **Scan Screenshot** quick button right on the Dashboard.
-            - **Retained v1.1.0/v1.0.1 Fixes:** Android status bar safe-area padding, exact dark-navy blue/cyan adaptive shield launcher icon, FastAPI backend, Supabase RLS schema, and Capacitor iOS workflow.
+            ### What's New in v1.3.0
+            - **Google, Apple, GitHub & Email Sign-In / Sign-Up:** Added official-style OAuth buttons powered by **Supabase Auth PKCE**, plus Android deep-link callback (`com.scamshield.ai://login-callback`) and an in-app **Configure OAuth** setup dialog (works with Email/Demo offline immediately until Supabase keys are connected).
+            - **Retained v1.2.0/v1.1.0/v1.0.1 Features:** Mandatory login-first gate, real Tesseract.js screenshot OCR scam scanner (EN/HI/AS), status bar safe-area spacing, exact shield adaptive launcher icon, FastAPI backend, Supabase RLS schema, and iOS Capacitor workflow.

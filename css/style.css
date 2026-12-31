@@ -980,6 +980,95 @@ main {
   border: 1px solid var(--border-strong);
 }
 
+.oauth-stack {
+  display: grid;
+  gap: 0.65rem;
+  margin-block-end: 1.15rem;
+}
+
+.btn-oauth {
+  inline-size: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.93rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-oauth:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--cyan);
+}
+
+.btn-oauth:active {
+  transform: translateY(1px);
+}
+
+.btn-oauth svg {
+  flex-shrink: 0;
+}
+
+.btn-oauth-google {
+  background: light-dark(#ffffff, #f8fafc);
+  color: #0f172a;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.btn-oauth-google:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.btn-oauth-apple {
+  background: #020617;
+  color: #f8fafc;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.btn-oauth-apple:hover:not(:disabled) {
+  background: #111827;
+  color: #ffffff;
+}
+
+.btn-oauth-github {
+  background: #161b22;
+  color: #f0f6fc;
+  border-color: rgba(240, 246, 252, 0.22);
+}
+
+.btn-oauth-github:hover:not(:disabled) {
+  background: #21262d;
+  color: #ffffff;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1.05rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--border);
+}
+
 .auth-footer {
   margin-block-start: 1.25rem;
   padding-block-start: 1rem;

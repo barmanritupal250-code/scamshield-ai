@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
   <title>Sign In — ScamShield AI</title>
-  <meta name="description" content="Sign in to ScamShield AI before scanning suspicious messages, screenshots, links, and job offers.">
+  <meta name="description" content="Sign in to ScamShield AI with Google, Apple, GitHub, or Email to scan messages, screenshots, links, and job offers.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,11 +50,36 @@
           </div>
         </div>
 
-        <div class="callout callout-info" style="margin-block-end:1rem;font-size:0.84rem;">
-          <span><strong>Login required:</strong> Sign in or create a free account to protect your scan history and start checking messages, screenshots, links, and jobs.</span>
+        <div id="auth-error-banner" class="callout callout-danger" role="alert" hidden style="margin-block-end:1rem;"></div>
+
+        <!-- Social OAuth Providers: Google, Apple, GitHub -->
+        <div class="oauth-stack" role="group" aria-label="Social sign in options">
+          <button type="button" class="btn-oauth btn-oauth-google" data-oauth-provider="google">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11c.95-2.84 3.6-4.95 6.72-4.95z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <button type="button" class="btn-oauth btn-oauth-apple" data-oauth-provider="apple">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+            </svg>
+            <span>Continue with Apple</span>
+          </button>
+
+          <button type="button" class="btn-oauth btn-oauth-github" data-oauth-provider="github">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0 0 12 .5z"/>
+            </svg>
+            <span>Continue with GitHub</span>
+          </button>
         </div>
 
-        <div id="auth-error-banner" class="callout callout-danger" role="alert" hidden style="margin-block-end:1rem;"></div>
+        <div class="auth-divider">or continue with email</div>
 
         <form id="login-form" class="form-grid">
           <div class="field">
@@ -72,13 +97,16 @@
             <span id="login-pw-err" class="error-msg">Please enter your password.</span>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg" id="login-submit-btn">Sign In & Start Scanning</button>
+          <button type="submit" class="btn btn-primary btn-lg" id="login-submit-btn">Sign In with Email</button>
         </form>
 
         <hr class="divider">
 
         <div style="display:grid;gap:0.55rem;">
-          <span class="field-hint">Quick demo login (tap to auto-fill):</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <span class="field-hint">Quick offline demo login:</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="open-oauth-config" style="padding:0.2rem 0.45rem;font-size:0.76rem;">Configure OAuth</button>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
             <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-user">Demo User</button>
             <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-admin">Demo Admin</button>
@@ -92,7 +120,38 @@
     </div>
   </main>
 
+  <!-- OAuth Provider Setup Dialog (honest, clear Supabase OAuth configuration) -->
+  <dialog id="oauth-setup-dialog" class="ss-dialog" closedby="any" aria-labelledby="oauth-dialog-title">
+    <div class="dialog-header">
+      <h2 id="oauth-dialog-title" class="card-title">Connect Google, Apple & GitHub Login</h2>
+      <button type="button" class="icon-btn" id="close-oauth-dialog" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body" style="display:grid;gap:0.9rem;">
+      <p id="oauth-setup-provider-msg">Real <strong>Google, Apple, and GitHub</strong> OAuth sign-in connects through your <strong>Supabase Auth</strong> project so credentials stay encrypted and secure.</p>
+      <ol class="steps-list">
+        <li><span class="step-num">1</span><span>Open Supabase Dashboard → <strong>Authentication → Providers</strong> and enable <strong>Google</strong>, <strong>Apple</strong>, and <strong>GitHub</strong>.</span></li>
+        <li><span class="step-num">2</span><span>Add Redirect URLs: <code>com.scamshield.ai://login-callback</code> (Android/iOS) and your web URL.</span></li>
+        <li><span class="step-num">3</span><span>Paste your public Supabase Project URL and Anon Key below (or save them as GitHub Secrets <code>SUPABASE_URL</code> &amp; <code>SUPABASE_ANON_KEY</code>).</span></li>
+      </ol>
+      <form id="oauth-config-form" class="form-grid" style="margin-block-start:0.25rem;">
+        <div class="field">
+          <label for="sb-url">Supabase Project URL</label>
+          <input type="url" id="sb-url" class="input input-mono" placeholder="https://xyzcompany.supabase.co" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="sb-anon">Supabase Anon (Public) Key</label>
+          <input type="text" id="sb-anon" class="input input-mono" placeholder="eyJhbGciOi..." spellcheck="false">
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary btn-sm">Save &amp; Enable OAuth</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="oauth-use-demo">Continue with Email / Demo</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="js/supabase-config.js"></script>
   <script src="js/offline-engine.js"></script>
   <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
