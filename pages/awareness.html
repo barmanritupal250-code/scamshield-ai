@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
+  <title>Scam Awareness Centre — ScamShield AI</title>
+  <meta name="description" content="Practical safety guides for UPI scams, fake jobs, phishing, fake shopping websites, social media fraud, fake customer care, and digital payment safety.">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="awareness">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="site-logo" href="../index.html">
+        <img src="../assets/images/logo.jpg" alt="" width="34" height="34">
+        <span>ScamShield <span class="logo-accent">AI</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+          <li><a href="message-checker.html" data-i18n="nav_msg">Message Check</a></li>
+          <li><a href="link-checker.html" data-i18n="nav_link">Link Check</a></li>
+          <li><a href="job-checker.html" data-i18n="nav_job">Job Check</a></li>
+          <li><a href="history.html" data-i18n="nav_history">History</a></li>
+          <li><a href="awareness.html" aria-current="page" data-i18n="nav_awareness">Awareness</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <label for="lang-switcher" class="visually-hidden">Language</label>
+        <select id="lang-switcher" class="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="as">অসমীয়া</option>
+        </select>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <div id="auth-header-slot">
+          <a href="../login.html" class="btn btn-secondary btn-sm"><span class="btn-auth-label" data-i18n="nav_login">Sign In</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1>Scam Awareness Centre</h1>
+          <p>Understand the most common digital scams targeting citizens across India and how to pause, verify, and stay safe.</p>
+        </div>
+        <a href="message-checker.html" class="btn btn-primary">Check a Suspicious Message</a>
+      </div>
+
+      <div class="callout callout-info" style="margin-block-end:1.5rem;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="callout-icon" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span><strong>Emergency Helpline (India):</strong> If you have transferred money to a scammer or shared banking credentials, immediately call <strong>1930</strong> or submit a complaint at <strong>cybercrime.gov.in</strong>.</span>
+      </div>
+
+      <section class="awareness-grid">
+        <article class="card awareness-card">
+          <span class="badge badge-red" style="width:fit-content;">High Frequency</span>
+          <h2>UPI Scam Awareness</h2>
+          <p>Fraudsters trick buyers and sellers using fake payment screenshots, collect requests, and QR codes.</p>
+          <ul>
+            <li>Entering your <strong>UPI PIN always sends money</strong> — it is never needed to receive funds.</li>
+            <li>Never scan an unknown QR code sent on WhatsApp to claim cashback or refunds.</li>
+            <li>Verify incoming money directly in your bank/UPI transaction history, not screenshots.</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-amber" style="width:fit-content;">Recruitment Fraud</span>
+          <h2>Fake Job Awareness</h2>
+          <p>Work-from-home offers promise easy daily earnings for liking videos, rating maps, or completing tasks.</p>
+          <ul>
+            <li>Legitimate employers <strong>never ask for registration, training, or laptop deposit fees</strong>.</li>
+            <li>Be skeptical of hiring done purely on WhatsApp or Telegram without formal interviews.</li>
+            <li>Confirm recruiter email domains against the company's official careers page.</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-red" style="width:fit-content;">Credential Theft</span>
+          <h2>Phishing Awareness</h2>
+          <p>SMS and email links imitate SBI, HDFC, electricity boards, or courier services to steal logins and OTPs.</p>
+          <ul>
+            <li>Remember: <strong>HTTPS (padlock icon) does not guarantee safety</strong> — phishing sites use it too.</li>
+            <li>Inspect the exact domain name before the first single slash (<code>/</code>).</li>
+            <li>Ignore urgent threats like "KYC expired" or "power cut tonight at 9:30 PM".</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-amber" style="width:fit-content;">E-Commerce</span>
+          <h2>Fake Shopping Awareness</h2>
+          <p>Ad links advertise brand-new phones or ethnic wear at 85–90% discounts on newly created domains.</p>
+          <ul>
+            <li>Check for real contact addresses, clear return policies, and established reviews.</li>
+            <li>Avoid prepaying via direct UPI transfers to personal accounts on unknown stores.</li>
+            <li>Watch out for domains ending in disposable extensions like <code>.xyz</code>, <code>.top</code>, or <code>.shop</code>.</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-blue" style="width:fit-content;">Social Engineering</span>
+          <h2>Social Media Scams</h2>
+          <p>Impersonated profiles of friends, relatives, or influencers ask for emergency money or crypto investments.</p>
+          <ul>
+            <li>If a friend messages asking for urgent UPI help, <strong>call them on their normal phone number</strong> first.</li>
+            <li>Enable two-factor authentication (2FA) on WhatsApp, Instagram, and email accounts.</li>
+            <li>Never share WhatsApp 6-digit registration codes with anyone — even if they claim to be support.</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-cyan" style="width:fit-content;">Helpline Traps</span>
+          <h2>Fake Customer-Care Awareness</h2>
+          <p>Scammers place fake helpline numbers in online listings and instruct victims to share their screen.</p>
+          <ul>
+            <li>Never install remote-access apps like <strong>AnyDesk, TeamViewer, or QuickSupport</strong> for refunds.</li>
+            <li>Find customer-care numbers only inside the official app or on the back of your debit/credit card.</li>
+            <li>No genuine bank representative will ever ask for your OTP, CVV, or ATM PIN.</li>
+          </ul>
+        </article>
+
+        <article class="card awareness-card">
+          <span class="badge badge-green" style="width:fit-content;">Core Hygiene</span>
+          <h2>Digital Payment Safety</h2>
+          <p>Simple everyday habits dramatically reduce your exposure to financial fraud.</p>
+          <ul>
+            <li>Keep daily UPI and card transaction limits set to what you normally spend.</li>
+            <li>Use separate, strong passwords for email and banking apps with a password manager.</li>
+            <li>Update your phone OS and only install apps from official app stores — never random <code>.apk</code> links.</li>
+          </ul>
+        </article>
+      </section>
+
+      <!-- Feedback Form -->
+      <section class="section" style="padding-block-end:0;">
+        <div class="card" style="max-inline-size:640px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Share Feedback or Suggest a Scam Pattern</h2>
+              <p class="card-subtitle">Help us keep ScamShield AI accurate for English, Hindi, and Assamese users.</p>
+            </div>
+          </div>
+          <form id="feedback-form" class="form-grid">
+            <div class="field">
+              <label for="fb-rating">How helpful was this guide / scanner?</label>
+              <select id="fb-rating" class="select">
+                <option value="5">5 — Very helpful</option>
+                <option value="4">4 — Helpful</option>
+                <option value="3">3 — Okay</option>
+                <option value="2">2 — Needs improvement</option>
+                <option value="1">1 — Not helpful</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fb-comment">Feedback or new scam trend</label>
+              <textarea id="fb-comment" class="textarea" rows="3" required placeholder="Tell us about a scam trend you spotted or how we can improve…"></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary">Send Feedback</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 <strong>ScamShield AI</strong> — Stay informed, verify calmly.</div>
+      <div class="footer-links">
+        <a href="../dashboard.html">Dashboard</a>
+        <a href="settings.html">Privacy Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a href="../dashboard.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="bnav_home">Home</span>
+    </a>
+    <a href="message-checker.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="bnav_scanner">Scanner</span>
+    </a>
+    <a href="history.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span data-i18n="bnav_history">History</span>
+    </a>
+    <a href="profile.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span data-i18n="bnav_profile">Profile</span>
+    </a>
+  </nav>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="../js/offline-engine.js"></script>
+  <script src="../js/app.js"></script>
+</body>
+</html>

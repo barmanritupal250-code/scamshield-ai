@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
+  <title>AI Job Checker — ScamShield AI</title>
+  <meta name="description" content="Verify suspicious job offers and recruitment messages for registration fees, unrealistic salary claims, and company website mismatches.">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="job-checker">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="site-logo" href="../index.html">
+        <img src="../assets/images/logo.jpg" alt="" width="34" height="34">
+        <span>ScamShield <span class="logo-accent">AI</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Menu</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="../dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
+          <li><a href="message-checker.html" data-i18n="nav_msg">Message Check</a></li>
+          <li><a href="link-checker.html" data-i18n="nav_link">Link Check</a></li>
+          <li><a href="job-checker.html" aria-current="page" data-i18n="nav_job">Job Check</a></li>
+          <li><a href="history.html" data-i18n="nav_history">History</a></li>
+          <li><a href="awareness.html" data-i18n="nav_awareness">Awareness</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <label for="lang-switcher" class="visually-hidden">Language</label>
+        <select id="lang-switcher" class="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="hi">हिन्दी</option>
+          <option value="as">অসমীয়া</option>
+        </select>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <div id="auth-header-slot">
+          <a href="../login.html" class="btn btn-secondary btn-sm"><span class="btn-auth-label" data-i18n="nav_login">Sign In</span></a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="scanner-tabs" role="navigation" aria-label="Scanner tools">
+        <a href="message-checker.html" class="scanner-tab">Message Checker</a>
+        <a href="link-checker.html" class="scanner-tab">Link Checker</a>
+        <a href="job-checker.html" class="scanner-tab" aria-current="page">Job Checker</a>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <h1>AI Job Offer Checker</h1>
+          <p>Analyze recruitment messages for registration fee warnings, unrealistic salary claims, personal HR emails, and official company website mismatches.</p>
+        </div>
+      </div>
+
+      <div class="scanner-layout">
+        <div class="card">
+          <form id="job-checker-form" class="form-grid" novalidate>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.85rem;">
+              <div class="field">
+                <label for="job-company">Company name</label>
+                <input type="text" id="job-company" class="input" placeholder="e.g. TCS, Infosys, Local Firm">
+              </div>
+              <div class="field">
+                <label for="job-salary">Salary claim (optional)</label>
+                <input type="text" id="job-salary" class="input" placeholder="e.g. ₹5,000/day or ₹45,000/month">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="job-website">Company website / careers link (optional)</label>
+              <input type="text" id="job-website" class="input input-mono" spellcheck="false" placeholder="https://company-careers.example">
+            </div>
+
+            <div class="field">
+              <label for="job-description">Job description or recruitment message</label>
+              <textarea id="job-description" class="textarea" rows="6" required minlength="10" data-error="job-desc-err" placeholder="Paste the WhatsApp, email, or LinkedIn job offer text here..."></textarea>
+              <span id="job-desc-err" class="error-msg">Please paste at least 10 characters of the job description.</span>
+            </div>
+
+            <div>
+              <span class="field-hint">Load example:</span>
+              <div class="sample-chips">
+                <button type="button" class="chip-btn" id="job-sample-scam">Fake Task / Fee Job</button>
+                <button type="button" class="chip-btn" id="job-sample-spoof">Brand Website Spoof (TCS)</button>
+                <button type="button" class="chip-btn" id="job-sample-normal">Standard Job Post</button>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="job-skip-history">
+              <span>Private scan mode — do not save this job check to my account history</span>
+            </label>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary btn-lg" id="job-submit-btn">Check Job Offer</button>
+              <button type="reset" class="btn btn-secondary">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="job-report-container">
+          <div class="empty-state">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-inline:auto;color:var(--amber-text);" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+            <h3>Recruitment Risk Analysis</h3>
+            <p>Submit a job offer to detect registration/deposit fee warnings, unrealistic pay promises, and domain mismatches against official websites.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 <strong>ScamShield AI</strong> — Evidence-based job offer verification.</div>
+      <div class="footer-links">
+        <a href="awareness.html">Fake Job Guide</a>
+        <a href="settings.html">Privacy Settings</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a href="../dashboard.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="bnav_home">Home</span>
+    </a>
+    <a href="job-checker.html" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="bnav_scanner">Scanner</span>
+    </a>
+    <a href="history.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span data-i18n="bnav_history">History</span>
+    </a>
+    <a href="profile.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span data-i18n="bnav_profile">Profile</span>
+    </a>
+  </nav>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="../js/offline-engine.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/scanner.js"></script>
+</body>
+</html>

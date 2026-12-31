@@ -1,0 +1,12 @@
+node_modules/
+www/
+android/
+ios/
+backend/*.db
+backend/__pycache__/
+*.pyc
+*.apk
+*.aab
+.env
+.env.*
+.DS_Store

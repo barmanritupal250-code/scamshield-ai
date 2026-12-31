@@ -1,0 +1,19 @@
+{
+  "name": "scamshield-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ScamShield AI — Check Before You Trust. Evidence-based scam risk assessment web app & Capacitor Android APK.",
+  "scripts": {
+    "build:www": "node scripts/prepare-www.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/status-bar": "^7.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
