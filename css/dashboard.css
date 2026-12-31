@@ -673,3 +673,243 @@
   font-size: 0.84rem;
   color: var(--cyan-text);
 }
+
+/* ==========================================================================
+   Enhanced Dashboard Visuals (inspired by user reference mockups)
+   ========================================================================== */
+.dash-quick-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  margin-block-end: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-quick-bar:focus-within {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-soft);
+}
+
+.dash-quick-bar input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.94rem;
+  padding: 0.45rem 0;
+}
+
+.dash-quick-bar input:focus {
+  outline: none;
+}
+
+.dash-quick-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+.protection-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.78rem;
+  border-radius: var(--radius-full);
+  background: var(--green-soft);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--green-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* Analytics Spotlight Grid */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.95fr;
+  gap: 1.15rem;
+  margin-block-end: 1.5rem;
+  align-items: stretch;
+}
+
+/* Semi-circle Multi-Segment Risk Gauge */
+.arc-gauge-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.arc-gauge-box {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 250px;
+}
+
+.arc-gauge-svg {
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.arc-gauge-center {
+  text-align: center;
+  margin-block-start: -2.1rem;
+}
+
+.arc-gauge-score {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.arc-gauge-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-block-start: 0.15rem;
+}
+
+.summary-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  inline-size: 100%;
+  margin-block-start: 0.5rem;
+}
+
+.summary-tile {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.summary-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-tile span {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Vertical Platform Bar Chart */
+.platform-chart {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.85rem;
+  align-items: end;
+  block-size: 165px;
+  padding-block-start: 1.25rem;
+}
+
+.platform-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  block-size: 100%;
+  justify-content: flex-end;
+}
+
+.platform-count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-bar-track {
+  inline-size: min(100%, 40px);
+  flex: 1;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 3px;
+}
+
+.platform-bar-fill {
+  inline-size: 100%;
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--cyan), var(--primary));
+  min-block-size: 6px;
+  transition: block-size 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.platform-bar-fill.high {
+  background: linear-gradient(180deg, #f87171, var(--red));
+}
+
+.platform-bar-fill.warn {
+  background: linear-gradient(180deg, #fbbf24, var(--amber));
+}
+
+.platform-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* My Watchlist Widget */
+.watchlist-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-end: 0.8rem;
+}
+
+.watchlist-form .input {
+  padding: 0.52rem 0.75rem;
+  font-size: 0.86rem;
+}
+
+.watchlist-items {
+  display: grid;
+  gap: 0.5rem;
+  max-block-size: 185px;
+  overflow-y: auto;
+}
+
+.watchlist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  font-size: 0.83rem;
+}
+
+.watchlist-item-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 1020px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -60,6 +60,12 @@
     <div class="container">
       <div class="page-header">
         <div>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-block-end:0.35rem;">
+            <span class="protection-pill">
+              <span class="status-dot"></span>
+              <span>Protection Active</span>
+            </span>
+          </div>
           <h1 id="dash-greeting">Security Dashboard</h1>
           <p data-i18n="dash_subtitle">Monitor your checks, inspect suspicious messages or links, and stay ahead of active scam alerts.</p>
         </div>
@@ -68,6 +74,14 @@
           <a href="pages/admin.html" class="btn btn-secondary" id="dash-admin-link" hidden>Admin Console</a>
         </div>
       </div>
+
+      <!-- Quick Check Bar -->
+      <form id="dash-quick-form" class="dash-quick-bar" autocomplete="off">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--cyan-text);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label for="dash-quick-input" class="visually-hidden">Quick check message or link</label>
+        <input type="text" id="dash-quick-input" placeholder="Paste a suspicious message, WhatsApp text, or URL to check instantly…">
+        <button type="submit" class="btn btn-primary btn-sm" id="dash-quick-btn">Check Now</button>
+      </form>
 
       <!-- KPI Metrics -->
       <section class="metrics-grid" aria-label="Dashboard statistics">
@@ -116,6 +130,96 @@
         </div>
       </section>
 
+      <!-- Visual Analytics Spotlight Row (Gauge + Platform Chart + Watchlist) -->
+      <section class="analytics-grid" aria-label="Risk analytics overview">
+        <div class="card">
+          <div class="card-header" style="margin-block-end:0.5rem;">
+            <div>
+              <h2 class="card-title">Risk Signal Meter</h2>
+              <p class="card-subtitle">Average evidence score across checks</p>
+            </div>
+            <span class="badge badge-cyan" id="dash-gauge-badge">Active</span>
+          </div>
+          <div class="arc-gauge-wrap">
+            <div class="arc-gauge-box">
+              <svg class="arc-gauge-svg" viewBox="0 0 240 135" role="img" aria-label="Risk overview semi-circle gauge">
+                <!-- Multi-segment track: Green -> Yellow/Amber -> Orange -> Red -->
+                <path d="M 24 120 A 96 96 0 0 1 64 42" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round"/>
+                <path d="M 74 36 A 96 96 0 0 1 115 24" fill="none" stroke="#84cc16" stroke-width="18" stroke-linecap="butt"/>
+                <path d="M 125 24 A 96 96 0 0 1 166 36" fill="none" stroke="#f59e0b" stroke-width="18" stroke-linecap="butt"/>
+                <path d="M 176 42 A 96 96 0 0 1 216 120" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="round"/>
+                <!-- Dynamic Needle Group (rotates -90deg..+90deg around 120,120) -->
+                <g id="dash-gauge-needle" transform="rotate(-90 120 120)" style="transition:transform 500ms cubic-bezier(0.2,0.8,0.2,1);">
+                  <line x1="120" y1="120" x2="120" y2="42" stroke="#f1f5f9" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="120" cy="120" r="9" fill="#0e172c" stroke="#22d3ee" stroke-width="3.5"/>
+                </g>
+              </svg>
+              <div class="arc-gauge-center">
+                <div class="arc-gauge-score" id="dash-gauge-score">0</div>
+                <div class="arc-gauge-label" id="dash-gauge-level">Low Signals</div>
+              </div>
+            </div>
+            <div class="summary-pair">
+              <div class="summary-tile">
+                <strong id="dash-daily-count">0</strong>
+                <span>Today's Checks</span>
+              </div>
+              <div class="summary-tile">
+                <strong id="dash-weekly-count">0</strong>
+                <span>Last 7 Days</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-block-end:0.35rem;">
+            <div>
+              <h2 class="card-title">Checks by Category</h2>
+              <p class="card-subtitle">Message, Link, Job & Alert distribution</p>
+            </div>
+          </div>
+          <div class="platform-chart" id="dash-platform-chart">
+            <div class="platform-col">
+              <span class="platform-count" id="plat-msg-count">0</span>
+              <div class="platform-bar-track"><div class="platform-bar-fill" id="plat-msg-bar" style="block-size:12%;"></div></div>
+              <span class="platform-label">Messages</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-count" id="plat-link-count">0</span>
+              <div class="platform-bar-track"><div class="platform-bar-fill warn" id="plat-link-bar" style="block-size:12%;"></div></div>
+              <span class="platform-label">Links</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-count" id="plat-job-count">0</span>
+              <div class="platform-bar-track"><div class="platform-bar-fill high" id="plat-job-bar" style="block-size:12%;"></div></div>
+              <span class="platform-label">Jobs</span>
+            </div>
+            <div class="platform-col">
+              <span class="platform-count" id="plat-alert-count">0</span>
+              <div class="platform-bar-track"><div class="platform-bar-fill" id="plat-alert-bar" style="block-size:12%;"></div></div>
+              <span class="platform-label">Alerts</span>
+            </div>
+          </div>
+          <p class="field-hint" style="margin-block-start:0.85rem;">Evidence-based tracking only — never declares 100% genuine or fake.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-block-end:0.65rem;">
+            <div>
+              <h2 class="card-title">My Watchlist</h2>
+              <p class="card-subtitle">Keep an eye on suspicious numbers or domains</p>
+            </div>
+          </div>
+          <form id="watchlist-form" class="watchlist-form">
+            <label for="watchlist-input" class="visually-hidden">Add phone, UPI ID, or domain</label>
+            <input type="text" id="watchlist-input" class="input" placeholder="e.g. sbi-kyc.top or +91 98..." maxlength="80" required>
+            <button type="submit" class="btn btn-secondary btn-sm">Add</button>
+          </form>
+          <div id="watchlist-items" class="watchlist-items"></div>
+        </div>
+      </section>
+
       <!-- Quick Scanners -->
       <section class="tools-grid" aria-label="Security tools">
         <a href="pages/message-checker.html" class="card card-interactive tool-card">
@@ -152,7 +256,7 @@
         </a>
       </section>
 
-      <!-- Recent History + Latest Alerts -->
+      <!-- Detailed History + Latest Alerts -->
       <section class="dash-columns">
         <div class="card">
           <div class="card-header">
@@ -197,6 +301,18 @@
     </div>
   </main>
 
+  <!-- Dashboard Instant Report Modal -->
+  <dialog id="dash-report-dialog" class="ss-dialog" closedby="any" aria-labelledby="dash-dialog-title">
+    <div class="dialog-header">
+      <h2 id="dash-dialog-title" class="card-title">Evidence-Based Risk Report</h2>
+      <button type="button" class="icon-btn" id="close-dash-dialog" aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dialog-body" id="dash-dialog-body"></div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-primary" id="done-dash-dialog">Done</button>
+    </div>
+  </dialog>
+
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>© 2026 <strong>ScamShield AI</strong> — Evidence-based risk assessment.</div>
@@ -230,6 +346,7 @@
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <script src="js/offline-engine.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/scanner.js"></script>
   <script src="js/history.js"></script>
 </body>
 </html>

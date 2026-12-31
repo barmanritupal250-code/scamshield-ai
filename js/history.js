@@ -9,20 +9,157 @@
     const { el, clearEl, api, showToast, formatDate, riskBadgeClass, rootPrefix } = window.ScamShield;
 
     // ------------------------------------------------------------------
-    // Dashboard Hydration
+    // Dashboard Hydration (KPIs, Gauge, Category Chart, Watchlist, Quick Check)
     // ------------------------------------------------------------------
     const dashHistoryEl = document.getElementById("dash-recent-history");
     const dashAlertsEl = document.getElementById("dash-scam-alerts");
+    const dashDialog = document.getElementById("dash-report-dialog");
+    const dashDialogBody = document.getElementById("dash-dialog-body");
+
+    if (dashDialog) {
+      document.getElementById("close-dash-dialog")?.addEventListener("click", () => dashDialog.close());
+      document.getElementById("done-dash-dialog")?.addEventListener("click", () => dashDialog.close());
+    }
+
+    // Watchlist persisted locally (works on web & offline APK)
+    const WATCHLIST_KEY = "ss_watchlist_v1";
+    function loadWatchlist() {
+      try {
+        const raw = localStorage.getItem(WATCHLIST_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return ["sbi-kyc-update.top", "free-prize-claim.xyz"];
+    }
+    function saveWatchlist(list) {
+      try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list)); } catch {}
+    }
+    function renderWatchlist() {
+      const box = document.getElementById("watchlist-items");
+      if (!box) return;
+      clearEl(box);
+      const list = loadWatchlist();
+      if (!list.length) {
+        box.appendChild(el("p", { className: "field-hint", text: "Add suspicious numbers, UPI IDs, or domains to monitor." }));
+        return;
+      }
+      list.forEach((entry, idx) => {
+        box.appendChild(
+          el("div", { className: "watchlist-item" }, [
+            el("span", { className: "watchlist-item-text", text: entry, title: entry }),
+            el("button", {
+              type: "button",
+              className: "btn btn-ghost btn-sm",
+              style: { padding: "0.2rem 0.45rem", fontSize: "0.75rem" },
+              "aria-label": `Remove ${entry}`,
+              text: "✕",
+              onClick: () => {
+                const updated = loadWatchlist().filter((_, i) => i !== idx);
+                saveWatchlist(updated);
+                renderWatchlist();
+              },
+            }),
+          ])
+        );
+      });
+    }
+
+    const watchlistForm = document.getElementById("watchlist-form");
+    if (watchlistForm) {
+      renderWatchlist();
+      watchlistForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("watchlist-input");
+        const val = (input?.value || "").trim();
+        if (!val) return;
+        const list = loadWatchlist();
+        if (!list.includes(val)) {
+          list.unshift(val);
+          saveWatchlist(list.slice(0, 12));
+        }
+        input.value = "";
+        renderWatchlist();
+        showToast("Added to Watchlist.", "success");
+      });
+    }
+
+    // Dashboard Instant Quick-Check Bar
+    const dashQuickForm = document.getElementById("dash-quick-form");
+    if (dashQuickForm) {
+      dashQuickForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("dash-quick-input");
+        const btn = document.getElementById("dash-quick-btn");
+        const val = (input?.value || "").trim();
+        if (!val) {
+          input?.focus();
+          showToast("Paste a message or URL first.", "warning");
+          return;
+        }
+        const looksLikeUrl = /^(https?:\/\/|www\.)\S+$/i.test(val) || (!val.includes(" ") && /\.[a-z]{2,}(\/|$)/i.test(val));
+        btn.disabled = true;
+        btn.textContent = "Checking…";
+        try {
+          const lang = window.ScamShield.getLanguage();
+          const report = looksLikeUrl
+            ? await api("/api/scan/link", { method: "POST", body: JSON.stringify({ url: val, language: lang }) })
+            : await api("/api/scan/message", { method: "POST", body: JSON.stringify({ message: val, language: lang, channel: "Dashboard Quick Check" }) });
+          if (window.ScamShield.renderRiskReport && dashDialogBody) {
+            window.ScamShield.renderRiskReport(dashDialogBody, report);
+          }
+          dashDialog?.showModal();
+          loadDashboard();
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Check Now";
+        }
+      });
+    }
+
+    function updateGauge(avgScore) {
+      const clamped = Math.max(0, Math.min(95, Math.round(avgScore)));
+      const deg = -90 + (clamped / 95) * 180;
+      const needle = document.getElementById("dash-gauge-needle");
+      const scoreEl = document.getElementById("dash-gauge-score");
+      const levelEl = document.getElementById("dash-gauge-level");
+      const badgeEl = document.getElementById("dash-gauge-badge");
+      if (needle) needle.setAttribute("transform", `rotate(${deg.toFixed(1)} 120 120)`);
+      if (scoreEl) scoreEl.textContent = String(clamped);
+      let label = "Low Signals";
+      let bCls = "badge badge-green";
+      if (clamped >= 70) { label = "High Risk"; bCls = "badge badge-red"; }
+      else if (clamped >= 45) { label = "Elevated"; bCls = "badge badge-amber"; }
+      else if (clamped >= 20) { label = "Moderate"; bCls = "badge badge-amber"; }
+      if (levelEl) levelEl.textContent = label;
+      if (badgeEl) { badgeEl.className = bCls; badgeEl.textContent = label; }
+    }
+
+    function updateCategoryBars(msgCount, linkCount, jobCount, alertCount) {
+      const maxVal = Math.max(1, msgCount, linkCount, jobCount, alertCount);
+      const setBar = (idPrefix, val) => {
+        const cEl = document.getElementById(`${idPrefix}-count`);
+        const bEl = document.getElementById(`${idPrefix}-bar`);
+        if (cEl) cEl.textContent = String(val);
+        if (bEl) bEl.style.blockSize = `${Math.max(val > 0 ? 14 : 6, Math.round((val / maxVal) * 100))}%`;
+      };
+      setBar("plat-msg", msgCount);
+      setBar("plat-link", linkCount);
+      setBar("plat-job", jobCount);
+      setBar("plat-alert", alertCount);
+    }
 
     async function loadDashboard() {
       if (!dashAlertsEl && !dashHistoryEl) return;
 
-      // Load Alerts
+      let alertCount = 0;
       if (dashAlertsEl) {
         try {
           const data = await api("/api/alerts");
+          const alerts = data.alerts || [];
+          alertCount = alerts.length;
           clearEl(dashAlertsEl);
-          (data.alerts || []).slice(0, 4).forEach((al) => {
+          alerts.slice(0, 4).forEach((al) => {
             const cls = al.severity === "high" ? "badge-red" : "badge-amber";
             dashAlertsEl.appendChild(
               el("div", { className: "alert-item" }, [
@@ -64,16 +201,23 @@
         }
       } catch {}
 
-      // Load Recent History on Dashboard
+      // Load Recent History & Analytics
       if (dashHistoryEl) {
         try {
           const hist = await api("/api/history");
           clearEl(dashHistoryEl);
           if (!hist.authenticated) {
+            updateGauge(38);
+            updateCategoryBars(1, 1, 1, alertCount);
+            const dEl = document.getElementById("dash-daily-count");
+            const wEl = document.getElementById("dash-weekly-count");
+            if (dEl) dEl.textContent = document.getElementById("stat-total-checks")?.textContent || "0";
+            if (wEl) wEl.textContent = document.getElementById("stat-total-checks")?.textContent || "0";
+
             dashHistoryEl.appendChild(
               el("div", { className: "empty-state" }, [
                 el("h3", { text: "Sign in to track your personal scan history" }),
-                el("p", { text: "You can still run unlimited checks as a guest, or sign in to save reports and delete history anytime." }),
+                el("p", { text: "Use the quick-check bar above or sign in to save reports and delete history anytime." }),
                 el("div", { style: { display: "flex", gap: "0.6rem", justifyContent: "center", flexWrap: "wrap" } }, [
                   el("a", { href: `${rootPrefix()}login.html`, className: "btn btn-primary btn-sm", text: "Sign In" }),
                   el("a", { href: `${rootPrefix()}pages/message-checker.html`, className: "btn btn-secondary btn-sm", text: "Scan Now" }),
@@ -82,7 +226,24 @@
             );
             return;
           }
-          const items = (hist.items || []).slice(0, 6);
+          const allItems = hist.items || [];
+          const msgC = allItems.filter((x) => x.scan_type === "message").length;
+          const linkC = allItems.filter((x) => x.scan_type === "link").length;
+          const jobC = allItems.filter((x) => x.scan_type === "job").length;
+          updateCategoryBars(msgC, linkC, jobC, alertCount);
+
+          const avg = allItems.length ? allItems.reduce((s, x) => s + Number(x.risk_score || 0), 0) / allItems.length : 0;
+          updateGauge(avg);
+
+          const nowMs = Date.now();
+          const dayCount = allItems.filter((x) => nowMs - new Date(x.created_at).getTime() <= 86400000).length;
+          const weekCount = allItems.filter((x) => nowMs - new Date(x.created_at).getTime() <= 7 * 86400000).length;
+          const dEl = document.getElementById("dash-daily-count");
+          const wEl = document.getElementById("dash-weekly-count");
+          if (dEl) dEl.textContent = String(dayCount);
+          if (wEl) wEl.textContent = String(weekCount);
+
+          const items = allItems.slice(0, 6);
           if (!items.length) {
             dashHistoryEl.appendChild(
               el("div", { className: "empty-state" }, [
@@ -94,6 +255,17 @@
             return;
           }
           items.forEach((it) => {
+            const viewBtn = el("button", {
+              type: "button",
+              className: "btn btn-secondary btn-sm",
+              text: "View",
+              onClick: () => {
+                if (window.ScamShield.renderRiskReport && dashDialogBody) {
+                  window.ScamShield.renderRiskReport(dashDialogBody, it.report, { hideActions: true });
+                }
+                dashDialog?.showModal();
+              },
+            });
             dashHistoryEl.appendChild(
               el("div", { className: "list-row" }, [
                 el("div", { className: "list-row-main" }, [
@@ -106,6 +278,7 @@
                 ]),
                 el("div", { className: "list-row-actions" }, [
                   el("span", { className: `badge ${riskBadgeClass(it.risk_level)}`, text: `${it.risk_score}/95` }),
+                  viewBtn,
                 ]),
               ])
             );
