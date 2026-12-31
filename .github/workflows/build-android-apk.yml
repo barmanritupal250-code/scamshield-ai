@@ -45,42 +45,30 @@ jobs:
 
       - name: Set ScamShield AI Launcher Icons & App Theme Color
         run: |
-          python3 - <<'PY'
-          import os, subprocess, sys
-          try:
-              from PIL import Image, ImageDraw
-          except ImportError:
-              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "Pillow"])
-              from PIL import Image, ImageDraw
-
-          src = Image.open("assets/images/logo.jpg").convert("RGBA")
-          res = "android/app/src/main/res"
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          for folder, sz in sizes.items():
-              target_dir = os.path.join(res, folder)
-              os.makedirs(target_dir, exist_ok=True)
-              icon = src.resize((sz, sz), Image.LANCZOS)
-              icon.save(os.path.join(target_dir, "ic_launcher.png"))
-              icon.save(os.path.join(target_dir, "ic_launcher_foreground.png"))
-              # Circular round icon
-              mask = Image.new("L", (sz, sz), 0)
-              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
-              round_icon = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
-              round_icon.paste(icon, (0, 0), mask)
-              round_icon.save(os.path.join(target_dir, "ic_launcher_round.png"))
-
-          bg_xml = os.path.join(res, "values", "ic_launcher_background.xml")
-          if os.path.exists(bg_xml):
-              with open(bg_xml, "w") as f:
-                  f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#070D1B</color>\n</resources>\n')
-          print("✓ Updated Android launcher icons & dark navy background")
-          PY
+          RES="android/app/src/main/res"
+          for entry in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            DIR="${entry%%:*}"
+            SZ="${entry##*:}"
+            mkdir -p "$RES/$DIR"
+            if command -v magick >/dev/null 2>&1; then
+              magick "assets/images/logo.jpg" -resize "${SZ}x${SZ}!" "$RES/$DIR/ic_launcher.png"
+              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_foreground.png"
+              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_round.png"
+            elif command -v convert >/dev/null 2>&1; then
+              convert "assets/images/logo.jpg" -resize "${SZ}x${SZ}!" "$RES/$DIR/ic_launcher.png"
+              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_foreground.png"
+              cp "$RES/$DIR/ic_launcher.png" "$RES/$DIR/ic_launcher_round.png"
+            fi
+          done
+          if [ -f "$RES/values/ic_launcher_background.xml" ]; then
+            cat > "$RES/values/ic_launcher_background.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#070D1B</color>
+          </resources>
+          XML
+          fi
+          echo "✓ Launcher icons & dark navy background updated"
 
       - name: Build Debug APK
         working-directory: android
