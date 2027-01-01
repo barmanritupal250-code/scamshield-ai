@@ -129,6 +129,7 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <script src="../js/supabase-config.js"></script>
+  <script src="../js/languages.js"></script>
   <script src="../js/offline-engine.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/scanner.js"></script>
@@ -218,7 +219,9 @@
             try {
               setProg("Loading OCR reader…", 15);
               const T = await loadTesseract();
-              const ocrLang = langSel.value === "hi" ? "hin+eng" : (langSel.value === "as" || langSel.value === "bn") ? "ben+eng" : "eng";
+              const ocrLang = window.ScamShieldLanguages?.getOcrLang
+                ? window.ScamShieldLanguages.getOcrLang(langSel.value)
+                : (langSel.value === "hi" ? "hin+eng" : (langSel.value === "as" || langSel.value === "bn") ? "ben+eng" : "eng");
               setProg("Extracting text from screenshot…", 35);
               const res = await T.recognize(activeFile, ocrLang, {
                 logger: (m) => {

@@ -186,6 +186,7 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <script src="../js/supabase-config.js"></script>
+  <script src="../js/languages.js"></script>
   <script src="../js/offline-engine.js"></script>
   <script src="../js/app.js"></script>
   <script>
@@ -220,7 +221,7 @@
         if (auth?.authenticated && auth.user) {
           document.getElementById("prof-name").textContent = auth.user.name;
           document.getElementById("prof-email").textContent = auth.user.email;
-          document.getElementById("prof-created").textContent = auth.user.created_at ? `Member since ${formatDate(auth.user.created_at)}` : "Active account";
+          document.getElementById("prof-created").textContent = `Private vault · All scans & settings locked to ${auth.user.email}`;
           document.getElementById("ep-name").value = auth.user.name;
           document.getElementById("prof-signin-cta").hidden = true;
           document.getElementById("prof-edit-btn").hidden = false;

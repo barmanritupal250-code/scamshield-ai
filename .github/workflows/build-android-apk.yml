@@ -160,7 +160,7 @@ jobs:
           JAVA
 
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 7/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 8/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -201,15 +201,11 @@ jobs:
           generate_release_notes: true
           name: ScamShield AI v${{ steps.pkg.outputs.version }}
           body: |
-            ## ScamShield AI v${{ steps.pkg.outputs.version }} — Personal Premium UI/UX APK & AAB
+            ## ScamShield AI v${{ steps.pkg.outputs.version }} — All Report Languages & Per-Email Private Data
             - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on your Android phone.
             - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before Play Console upload).
 
-            ### What's New in v2.0.0
-            - **Complete Premium Cybersecurity Redesign:** Deep Navy (`#091426`), Card Navy (`#10233D`), Primary Blue (`#1677ED`), AI Cyan (`#25C8E8`), Low Risk (`#20B981`), Caution (`#E9A23B`), Risk (`#EF4444`), Inter typography, rounded cards/buttons, and crisp Light & System themes.
-            - **Native App Entry Flow:** Animated **Splash Screen** → **Welcome Screen** (`Get Started`, `Login`, `Continue as Guest`) with offline safety.
-            - **Redesigned Dashboard:** *Stay Safe Online* hero, **Start Security Scan** picker sheet, 2×2 action grid (**Message Scan, Link Scan, Job Check, Image Scan**), compact KPI strip, **Recent Activity**, notification alerts bell, and 4-tab native bottom navigation.
-            - **Dedicated Image / Screenshot Scanner:** Privacy warning before upload, gallery picker, preview, OCR extraction, offline fallback, and full report.
-            - **6-Section Settings:** Appearance (Dark/Light/System + Text Size), Language (**English, Hindi, Assamese, Bengali**), Notifications, Privacy (history toggle, export JSON, delete data), Security, and About.
-            - **Help & Support Centre:** FAQs, Report Incorrect Result, Privacy Policy, Terms, and India Cybercrime Helpline **1930** / `cybercrime.gov.in`.
-            - **Enhanced Reports:** Explicit `LOW / MEDIUM / HIGH / UNKNOWN` risk tiers, non-probability indicator disclaimer, Share Report, and Save/Print PDF.
+            ### What's New in v2.1.0
+            - **All 42 Report Languages (24 Indian + 18 Global):** Added a shared language catalog (`js/languages.js`) across Message Scan, Link Scan, Job Check, Image Scan, Settings, Signup, and OCR — including English, Hindi, Hinglish, Assamese, Bengali, Marathi, Gujarati, Tamil, Telugu, Kannada, Malayalam, Punjabi, Odia, Urdu, Nepali, Sanskrit, Konkani, Maithili, Dogri, Bodo, Manipuri, Santali, Sindhi, Kashmiri, Arabic, Chinese, Spanish, French, German, Portuguese, Russian, Japanese, Korean, Indonesian, Turkish, Vietnamese, Thai, Italian, Dutch, Polish, Persian, and Swahili.
+            - **Strict Per-Email Data Isolation:** Every scan, history item, saved report, watchlist entry, notification preference, feedback, and JSON export is strictly isolated by lowercase normalized email (`owner_email`) on-device and via strict `auth.uid() = user_id` RLS in Supabase. Signing up with a different email NEVER shows another account's data, and logging back in keeps your own private vault intact.
+            - **Localized Risk Report Badges:** Every report now displays the selected report language badge along with localized disclaimers, risk tier labels, summaries, and recommendations.

@@ -202,7 +202,16 @@
     /system\s+prompt/i,
   ];
 
+  function getLangBundle(lang) {
+    if (window.ScamShieldLanguages?.getReportBundle) {
+      return window.ScamShieldLanguages.getReportBundle(lang || "en");
+    }
+    return null;
+  }
+
   function disclaimer(lang) {
+    const b = getLangBundle(lang);
+    if (b?.disclaimer) return b.disclaimer;
     if (lang === "hi") return "महत्वपूर्ण: ScamShield AI साक्ष्य-आधारित जोखिम आकलन देता है। यह किसी संदेश, लिंक या नौकरी को 100% असली या नकली घोषित नहीं करता।";
     if (lang === "as") return "গুৰুত্বপূৰ্ণ: ScamShield AI-এ প্ৰমাণ-ভিত্তিক আশংকাৰ মূল্যায়ন দিয়ে। ই কোনো বাৰ্তা, লিংক বা চাকৰিক ১০০% আচল বা নকল ঘোষণা নকৰে।";
     return "Important: ScamShield AI provides an evidence-based risk assessment. It cannot declare any message, link, or job offer 100% genuine or fake.";
@@ -210,12 +219,14 @@
 
   function riskMeta(rawScore, lang = "en") {
     const score = Math.max(0, Math.min(95, Math.round(rawScore)));
+    const b = getLangBundle(lang);
+    const L = b?.labels || {};
     if (score >= 70) {
       return {
         score,
         level: "high",
         color: "red",
-        label: lang === "hi" ? "उच्च जोखिम संकेत" : lang === "as" ? "উচ্চ আশংকাৰ সংকেত" : "High Risk Signals",
+        label: L.high || (lang === "hi" ? "उच्च जोखिम संकेत" : lang === "as" ? "উচ্চ আশংকাৰ সংকেত" : "High Risk Signals"),
       };
     }
     if (score >= 45) {
@@ -223,7 +234,7 @@
         score,
         level: "elevated",
         color: "amber",
-        label: lang === "hi" ? "बढ़े हुए जोखिम संकेत" : lang === "as" ? "বৃদ্ধি পোৱা আশংকাৰ সংকেত" : "Elevated Risk Signals",
+        label: L.elevated || (lang === "hi" ? "बढ़े हुए जोखिम संकेत" : lang === "as" ? "বৃদ্ধি পোৱা আশংকাৰ সংকেত" : "Elevated Risk Signals"),
       };
     }
     if (score >= 20) {
@@ -231,14 +242,14 @@
         score,
         level: "moderate",
         color: "amber",
-        label: lang === "hi" ? "मध्यम जोखिम संकेत" : lang === "as" ? "মধ্যম আশংকাৰ সংকেত" : "Moderate Risk Signals",
+        label: L.moderate || (lang === "hi" ? "मध्यम जोखिम संकेत" : lang === "as" ? "মধ্যম আশংকাৰ সংকেত" : "Moderate Risk Signals"),
       };
     }
     return {
       score,
       level: "low",
       color: "green",
-      label: lang === "hi" ? "कम जोखिम संकेत" : lang === "as" ? "কম আশংকাৰ সংকেত" : "Low Risk Signals",
+      label: L.low || (lang === "hi" ? "कम जोखिम संकेत" : lang === "as" ? "কম আশংকাৰ সংকেত" : "Low Risk Signals"),
     };
   }
 
@@ -533,7 +544,9 @@
 
     const { masked, found: sensitiveFound } = maskSensitive(original);
     const detectedLang = detectScript(masked);
-    const effLang = ["en", "hi", "as"].includes(lang) ? lang : detectedLang;
+    const hasLang = (c) => Boolean(c && c !== "auto" && (window.ScamShieldLanguages?.hasLanguage?.(c) || ["en", "hi", "as", "bn"].includes(c)));
+    const effLang = hasLang(lang) ? lang : detectedLang;
+    const bundle = getLangBundle(effLang);
     const lower = masked.toLowerCase();
 
     let score = 0;
@@ -647,6 +660,10 @@
     recs.push("Never share OTPs, UPI PINs, passwords, or CVVs. Receiving money never requires entering a PIN.");
     recs.push("In India, report suspected cyber fraud at 1930 or cybercrime.gov.in.");
 
+    const langMeta = window.ScamShieldLanguages?.getLanguageMeta?.(effLang);
+    const localizedSummary = bundle?.summary?.[meta.level] || (summaryMap[meta.level] && (summaryMap[meta.level][effLang] || summaryMap[meta.level].en)) || "";
+    const localizedRecs = bundle?.recs?.length ? [...(sensitiveFound.length ? ["Avoid pasting OTPs, PINs, or passwords even into security scanners. Detected values were masked."] : []), ...bundle.recs] : recs;
+
     return {
       scan_type: "message",
       input_preview: masked.slice(0, 180),
@@ -654,16 +671,18 @@
       risk_level: meta.level,
       risk_label: meta.label,
       risk_color: meta.color,
+      report_language: effLang,
+      report_language_name: langMeta ? langMeta.label : effLang.toUpperCase(),
       detected_language: detectedLang,
       analysis_engine: "On-Device Privacy Engine (Offline APK)",
       disclaimer: disclaimer(effLang),
-      summary: summaryMap[meta.level][effLang] || summaryMap[meta.level].en,
+      summary: localizedSummary,
       sensitive_redacted: sensitiveFound,
       signals: signals.length ? signals : [{ title: "No Common Scam Keywords Detected", severity: "low", points: 0, description: "Always consider context — stay cautious with unexpected money requests." }],
       flagged_terms: flagged.slice(0, 16),
       embedded_links: embeddedLinks,
       verification_checks: checks,
-      recommendations: recs,
+      recommendations: localizedRecs,
       untrusted_excerpt: masked.slice(0, 1200),
     };
   }
@@ -754,6 +773,10 @@
   }
 
   function currentUser(db) {
+    if (db.sessionUserEmail) {
+      const em = String(db.sessionUserEmail).trim().toLowerCase();
+      return db.users.find((u) => String(u.email || "").trim().toLowerCase() === em) || null;
+    }
     return db.users.find((u) => u.id === db.sessionUserId) || null;
   }
 
@@ -783,12 +806,21 @@
       return safe;
     };
 
+    const ownerKey = (u) => (u && u.email ? String(u.email).trim().toLowerCase() : "guest");
+    const activeOwner = ownerKey(user);
+    const belongsToActive = (s) => {
+      if (s.owner_email) return s.owner_email === activeOwner;
+      if (user) return s.user_id === user.id;
+      return s.user_id === "guest" || s.user_id === null || s.user_id === undefined;
+    };
+
     if (method === "GET" && path === "/api/auth/me") {
       if (!user) return { authenticated: false, user: null };
-      const uScans = db.scans.filter((s) => s.user_id === user.id);
+      const uScans = db.scans.filter(belongsToActive);
       return {
         authenticated: true,
         user: sanitizeUser(user),
+        owner_email: activeOwner,
         stats: {
           total_scans: uScans.length,
           saved_reports: uScans.filter((s) => s.is_saved).length,
@@ -804,6 +836,7 @@
         throw Object.assign(new Error("Invalid email or password. Try the Demo User button or Create Account."), { status: 401 });
       }
       db.sessionUserId = found.id;
+      db.sessionUserEmail = found.email.toLowerCase();
       saveDb(db);
       return { ok: true, user: sanitizeUser(found) };
     }
@@ -815,7 +848,7 @@
       if (password.length < 8) throw Object.assign(new Error("Password must be at least 8 characters long."), { status: 400 });
       if (db.users.some((u) => u.email.toLowerCase() === email)) throw Object.assign(new Error("Account already exists on this device."), { status: 409 });
       const newUser = {
-        id: Date.now(),
+        id: `u_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         name,
         email,
         pw_hash: simpleHash(password),
@@ -829,11 +862,13 @@
       };
       db.users.push(newUser);
       db.sessionUserId = newUser.id;
+      db.sessionUserEmail = email;
       saveDb(db);
       return { ok: true, user: sanitizeUser(newUser) };
     }
     if (method === "POST" && path === "/api/auth/logout") {
       db.sessionUserId = null;
+      db.sessionUserEmail = null;
       saveDb(db);
       return { ok: true };
     }
@@ -847,6 +882,7 @@
       db.scans.unshift({
         id,
         user_id: user ? user.id : "guest",
+        owner_email: activeOwner,
         scan_type: report.scan_type,
         input_preview: report.input_preview,
         risk_score: report.score,
@@ -865,26 +901,29 @@
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
       r.scan_id = persistScan(r, body.language, body.skip_history);
       r.saved_to_account = Boolean(r.scan_id);
+      r.owner_email = activeOwner;
       return r;
     }
     if (method === "POST" && path === "/api/scan/image") {
       const text = String(body.message || body.extracted_text || "").trim();
+      const b = getLangBundle(body.language);
       let r;
       if (text.length < 5) {
         r = {
           scan_type: "image",
           score: 0,
           risk_level: "unknown",
-          risk_label: "UNKNOWN",
+          risk_label: b?.labels?.unknown || "UNKNOWN",
           risk_color: "neutral",
+          report_language: body.language || "en",
           input_preview: body.screenshot_name ? `[Image] ${body.screenshot_name}` : "[Screenshot]",
           analysis_engine: "On-Device Privacy Engine (Offline APK)",
           disclaimer: disclaimer(body.language),
-          summary: "Not enough readable text could be extracted from this screenshot. Never assume an unknown result is safe.",
+          summary: b?.summary?.unknown || "Not enough readable text could be extracted from this screenshot. Never assume an unknown result is safe.",
           sensitive_redacted: [],
           signals: [{ title: "Insufficient Readable Text", severity: "low", points: 0, description: "Try a clearer, cropped screenshot or paste the text manually." }],
           flagged_terms: [],
-          recommendations: [
+          recommendations: b?.recs || [
             "Upload a sharper screenshot showing the full message text.",
             "Double-check the sender or URL independently before trusting.",
           ],
@@ -897,30 +936,34 @@
       }
       r.scan_id = persistScan(r, body.language, body.skip_history);
       r.saved_to_account = Boolean(r.scan_id);
+      r.owner_email = activeOwner;
       return r;
     }
     if (method === "POST" && path === "/api/scan/link") {
       const r = analyzeUrl(body.url, db.patterns, body.language);
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
+      r.report_language = body.language || "en";
       r.scan_id = persistScan(r, body.language, body.skip_history);
       r.saved_to_account = Boolean(r.scan_id);
+      r.owner_email = activeOwner;
       return r;
     }
     if (method === "POST" && path === "/api/scan/job") {
       const r = analyzeJob(body.description, body.company_name, body.website, body.salary_claim, db.patterns, body.language);
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
+      r.report_language = body.language || "en";
       r.scan_id = persistScan(r, body.language, body.skip_history);
       r.saved_to_account = Boolean(r.scan_id);
+      r.owner_email = activeOwner;
       return r;
     }
 
-    const ownerId = user ? user.id : "guest";
     if (method === "GET" && path === "/api/history") {
       const t = parsed.searchParams.get("type") || "";
       const savedOnly = parsed.searchParams.get("saved") === "1";
       const q = (parsed.searchParams.get("q") || "").toLowerCase();
       const days = Number(parsed.searchParams.get("days") || 0);
-      let items = db.scans.filter((s) => s.user_id === ownerId || (!user && s.user_id === null));
+      let items = db.scans.filter(belongsToActive);
       if (t) items = items.filter((s) => s.scan_type === t);
       if (savedOnly) items = items.filter((s) => s.is_saved);
       if (q) items = items.filter((s) => String(s.input_preview || "").toLowerCase().includes(q));
@@ -928,32 +971,33 @@
         const cutoff = Date.now() - days * 86400000;
         items = items.filter((s) => new Date(s.created_at).getTime() >= cutoff);
       }
-      return { authenticated: Boolean(user), is_guest: !user, items };
+      return { authenticated: Boolean(user), is_guest: !user, owner_email: activeOwner, items };
     }
     if (method === "PATCH" && path.startsWith("/api/history/") && path.endsWith("/save")) {
       const id = Number(path.split("/")[3]);
-      const item = db.scans.find((s) => s.id === id && (s.user_id === ownerId || (!user && s.user_id === null)));
+      const item = db.scans.find((s) => s.id === id && belongsToActive(s));
       if (item) item.is_saved = Boolean(body.is_saved);
       saveDb(db);
       return { ok: true, is_saved: item?.is_saved || false };
     }
     if (method === "DELETE" && path === "/api/history") {
-      db.scans = db.scans.filter((s) => !(s.user_id === ownerId || (!user && s.user_id === null)));
+      db.scans = db.scans.filter((s) => !belongsToActive(s));
       saveDb(db);
       return { ok: true };
     }
     if (method === "DELETE" && path.startsWith("/api/history/")) {
       const id = Number(path.split("/")[3]);
-      db.scans = db.scans.filter((s) => !(s.id === id && (s.user_id === ownerId || (!user && s.user_id === null))));
+      db.scans = db.scans.filter((s) => !(s.id === id && belongsToActive(s)));
       saveDb(db);
       return { ok: true };
     }
     if (method === "GET" && path === "/api/user/export") {
       return {
         exported_at: new Date().toISOString(),
-        app: "ScamShield AI v2.0.0",
+        app: "ScamShield AI v2.1.0",
+        owner_email: activeOwner,
         profile: user ? sanitizeUser(user) : { mode: "guest" },
-        scans: db.scans.filter((s) => s.user_id === ownerId || (!user && s.user_id === null)),
+        scans: db.scans.filter(belongsToActive),
       };
     }
     if (method === "PATCH" && path === "/api/user/profile") {
@@ -968,7 +1012,7 @@
       user.privacy_save_history = Boolean(body.privacy_save_history);
       user.privacy_redact_otp = Boolean(body.privacy_redact_otp);
       saveDb(db);
-      return { ok: true, message: "Preferences saved on device." };
+      return { ok: true, message: `Preferences saved strictly to ${activeOwner}.` };
     }
     if (method === "POST" && path === "/api/user/password") {
       if (!user) throw Object.assign(new Error("Sign in first to change password."), { status: 401 });
@@ -980,23 +1024,28 @@
     }
     if (method === "DELETE" && path === "/api/user/account") {
       if (user) {
-        db.users = db.users.filter((u) => u.id !== user.id);
-        db.scans = db.scans.filter((s) => s.user_id !== user.id);
+        const emailToClear = activeOwner;
+        db.users = db.users.filter((u) => u.id !== user.id && u.email.toLowerCase() !== emailToClear);
+        db.scans = db.scans.filter((s) => !belongsToActive(s));
         db.sessionUserId = null;
+        db.sessionUserEmail = null;
+        try {
+          ["ss_watchlist_", "ss_notif_prefs_", "ss_text_scale_", "ss_lang_"].forEach((p) => localStorage.removeItem(p + emailToClear));
+        } catch {}
       } else {
-        db.scans = db.scans.filter((s) => s.user_id !== "guest" && s.user_id !== null);
+        db.scans = db.scans.filter((s) => !belongsToActive(s));
         localStorage.removeItem("ss_guest_mode");
       }
       saveDb(db);
       return { ok: true };
     }
     if (method === "POST" && path === "/api/reports") {
-      db.reports.unshift({ id: Date.now(), report_type: body.report_type || "message", target_excerpt: body.target_excerpt || "", description: body.description || "", status: "open", created_at: new Date().toISOString() });
+      db.reports.unshift({ id: Date.now(), owner_email: activeOwner, report_type: body.report_type || "message", target_excerpt: body.target_excerpt || "", description: body.description || "", status: "open", created_at: new Date().toISOString() });
       saveDb(db);
-      return { ok: true, message: "Saved locally for review." };
+      return { ok: true, message: "Saved locally to your account for review." };
     }
     if (method === "POST" && path === "/api/feedback") {
-      db.feedback.unshift({ id: Date.now(), rating: Number(body.rating || 5), comment: body.comment || "", status: "new", created_at: new Date().toISOString() });
+      db.feedback.unshift({ id: Date.now(), owner_email: activeOwner, rating: Number(body.rating || 5), comment: body.comment || "", status: "new", created_at: new Date().toISOString() });
       saveDb(db);
       return { ok: true, message: "Feedback saved — thank you!" };
     }
@@ -1088,6 +1137,7 @@
       user.provider = provider;
     }
     db.sessionUserId = user.id;
+    db.sessionUserEmail = cleanEmail;
     saveDb(db);
     const { pw_hash, ...safe } = user;
     return safe;

@@ -350,35 +350,38 @@
     });
   }
 
-  /** Language / i18n Manager */
+  /** Language / i18n Manager (accepts all 42 report languages!) */
   function getLanguage() {
     try {
       const saved = localStorage.getItem("ss-lang");
-      if (saved && I18N[saved]) return saved;
+      if (saved && (I18N[saved] || window.ScamShieldLanguages?.hasLanguage?.(saved))) return saved;
     } catch {}
     return "en";
   }
 
   function applyLanguage(lang) {
-    const code = I18N[lang] ? lang : "en";
+    const valid = Boolean(lang && (I18N[lang] || window.ScamShieldLanguages?.hasLanguage?.(lang)));
+    const code = valid ? lang : "en";
     try { localStorage.setItem("ss-lang", code); } catch {}
-    document.documentElement.lang = code;
-    const dict = I18N[code];
+    document.documentElement.lang = code === "hinglish" ? "hi-Latn" : code;
+    const dict = I18N[code] || I18N.en;
     document.querySelectorAll("[data-i18n]").forEach((node) => {
       const key = node.getAttribute("data-i18n");
       if (dict[key]) node.textContent = dict[key];
     });
-    const switcher = document.getElementById("lang-switcher");
-    if (switcher && switcher.value !== code) switcher.value = code;
-    const msgLang = document.getElementById("msg-lang");
-    if (msgLang && msgLang.value !== code) msgLang.value = code;
-    const linkLang = document.getElementById("link-lang");
-    if (linkLang && linkLang.value !== code) linkLang.value = code;
-    const settingsLang = document.getElementById("settings-lang");
-    if (settingsLang && settingsLang.value !== code) settingsLang.value = code;
+    ["lang-switcher", "msg-lang", "link-lang", "job-lang", "img-lang", "settings-lang", "signup-lang"].forEach((id) => {
+      const sel = document.getElementById(id);
+      if (sel && sel.value !== code) {
+        if ([...sel.options].some((o) => o.value === code)) sel.value = code;
+      }
+    });
   }
 
   function initLanguageSwitcher() {
+    // Auto-populate all language dropdowns with all 42 Indian + Global languages
+    if (window.ScamShieldLanguages?.populateSelect) {
+      populateAllLangSelects();
+    }
     const initial = getLanguage();
     applyLanguage(initial);
     const switcher = document.getElementById("lang-switcher");
@@ -387,6 +390,20 @@
         applyLanguage(e.target.value);
       });
     }
+  }
+
+  function populateAllLangSelects() {
+    const pop = window.ScamShieldLanguages.populateSelect;
+    const compactIds = ["lang-switcher"];
+    const fullIds = ["msg-lang", "link-lang", "job-lang", "img-lang", "settings-lang", "signup-lang"];
+    compactIds.forEach((id) => {
+      const sel = document.getElementById(id);
+      if (sel) pop(sel, { compact: true });
+    });
+    fullIds.forEach((id) => {
+      const sel = document.getElementById(id);
+      if (sel) pop(sel, { includeAuto: id === "msg-lang" || id === "img-lang" });
+    });
   }
 
   /** Responsive Header Navigation (Popover on narrow, Inline on wide) */

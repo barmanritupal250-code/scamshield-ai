@@ -77,7 +77,12 @@
           ]
         ),
         el("div", { className: "risk-summary" }, [
-          el("span", { className: `badge ${badgeCls}`, text: report.risk_label || (level === "unknown" ? "UNKNOWN" : "Assessment") }),
+          el("div", { style: { display: "flex", gap: "0.45rem", flexWrap: "wrap", alignItems: "center" } }, [
+            el("span", { className: `badge ${badgeCls}`, text: report.risk_label || (level === "unknown" ? "UNKNOWN" : "Assessment") }),
+            report.report_language_name || report.report_language
+              ? el("span", { className: "badge badge-cyan", text: report.report_language_name || String(report.report_language).toUpperCase() })
+              : null,
+          ]),
           el("h3", {
             text:
               level === "unknown"
@@ -536,7 +541,9 @@
           setProgress("Loading OCR reader…", 10);
           const Tesseract = await loadTesseract();
           const selectedLang = document.getElementById("msg-lang")?.value || "en";
-          const ocrLang = selectedLang === "hi" ? "hin+eng" : selectedLang === "as" ? "ben+eng" : "eng";
+          const ocrLang = window.ScamShieldLanguages?.getOcrLang
+            ? window.ScamShieldLanguages.getOcrLang(selectedLang)
+            : (selectedLang === "hi" ? "hin+eng" : (selectedLang === "as" || selectedLang === "bn") ? "ben+eng" : "eng");
           setProgress("Reading text from screenshot…", 25);
           const result = await Tesseract.recognize(activeFile, ocrLang, {
             logger: (m) => {

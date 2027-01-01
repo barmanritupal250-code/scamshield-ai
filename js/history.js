@@ -21,17 +21,21 @@
       document.getElementById("done-dash-dialog")?.addEventListener("click", () => dashDialog.close());
     }
 
-    // Watchlist persisted locally (works on web & offline APK)
-    const WATCHLIST_KEY = "ss_watchlist_v1";
+    // Watchlist persisted strictly per signed-in email account (or guest)
+    function watchlistKey() {
+      const auth = window.ScamShield.getAuth?.();
+      const email = auth?.authenticated && auth.user?.email ? String(auth.user.email).trim().toLowerCase() : "guest";
+      return `ss_watchlist_${email}`;
+    }
     function loadWatchlist() {
       try {
-        const raw = localStorage.getItem(WATCHLIST_KEY);
+        const raw = localStorage.getItem(watchlistKey());
         if (raw) return JSON.parse(raw);
       } catch {}
-      return ["sbi-kyc-update.top", "free-prize-claim.xyz"];
+      return [];
     }
     function saveWatchlist(list) {
-      try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list)); } catch {}
+      try { localStorage.setItem(watchlistKey(), JSON.stringify(list)); } catch {}
     }
     function renderWatchlist() {
       const box = document.getElementById("watchlist-items");

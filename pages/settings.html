@@ -165,7 +165,7 @@
           <span>F. About</span>
         </h2>
         <div class="menu-row-list">
-          <div class="settings-row"><div class="settings-row-info"><strong>App version</strong><span>ScamShield AI v2.0.0</span></div><span class="badge badge-cyan">Latest</span></div>
+          <div class="settings-row"><div class="settings-row-info"><strong>App version</strong><span>ScamShield AI v2.1.0</span></div><span class="badge badge-cyan">Latest</span></div>
           <a href="support.html" class="menu-row"><span class="menu-row-text"><strong>Help Centre &amp; FAQs</strong><span>Guides, 1930 helpline &amp; cybercrime.gov.in</span></span><span>→</span></a>
           <a href="support.html#terms" class="menu-row"><span class="menu-row-text"><strong>Terms &amp; Conditions</strong><span>Non-certainty notice &amp; safe usage</span></span><span>→</span></a>
           <div class="settings-row"><div class="settings-row-info"><strong>About ScamShield AI</strong><span>Check Before You Trust — AI Powered Cybersecurity</span></div></div>
@@ -209,6 +209,7 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
   <script src="../js/supabase-config.js"></script>
+  <script src="../js/languages.js"></script>
   <script src="../js/offline-engine.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/settings.js"></script>
@@ -231,15 +232,28 @@
       });
       syncSize();
 
-      // Notification preferences persistence
-      const savedNotif = JSON.parse(localStorage.getItem("ss_notif_prefs") || "{}");
+      // Notification preferences scoped strictly per signed-in email
+      const notifStorageKey = () => {
+        const auth = window.ScamShield.getAuth?.();
+        const email = auth?.authenticated && auth.user?.email ? String(auth.user.email).trim().toLowerCase() : "guest";
+        return `ss_notif_prefs_${email}`;
+      };
+      const loadNotifPrefs = () => {
+        const saved = JSON.parse(localStorage.getItem(notifStorageKey()) || "{}");
+        document.querySelectorAll("[data-notif-key]").forEach((chk) => {
+          const k = chk.getAttribute("data-notif-key");
+          if (typeof saved[k] === "boolean") chk.checked = saved[k];
+        });
+        return saved;
+      };
+      loadNotifPrefs();
+      window.addEventListener("ss-auth-ready", loadNotifPrefs);
       document.querySelectorAll("[data-notif-key]").forEach((chk) => {
-        const k = chk.getAttribute("data-notif-key");
-        if (typeof savedNotif[k] === "boolean") chk.checked = savedNotif[k];
         chk.addEventListener("change", () => {
-          savedNotif[k] = chk.checked;
-          localStorage.setItem("ss_notif_prefs", JSON.stringify(savedNotif));
-          showToast("Notification preference saved.", "info");
+          const cur = JSON.parse(localStorage.getItem(notifStorageKey()) || "{}");
+          cur[chk.getAttribute("data-notif-key")] = chk.checked;
+          localStorage.setItem(notifStorageKey(), JSON.stringify(cur));
+          showToast("Notification preference saved to your account.", "info");
         });
       });
 

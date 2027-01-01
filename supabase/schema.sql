@@ -6,25 +6,27 @@
 -- 1. User Profiles (extends auth.users)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
+  email text,
   display_name text not null check (char_length(display_name) between 2 and 80),
   role text not null default 'user' check (role in ('user', 'admin')),
   plan text not null default 'Free' check (plan in ('Free', 'Starter', 'Pro', 'Business')),
-  language text not null default 'en' check (language in ('en', 'hi', 'as')),
+  language text not null default 'en' check (char_length(language) between 2 and 16),
   theme text not null default 'dark' check (theme in ('dark', 'light', 'system')),
   privacy_save_history boolean not null default true,
   privacy_redact_otp boolean not null default true,
   created_at timestamptz not null default now()
 );
 
--- 2. Scan History & Saved Reports
+-- 2. Scan History & Saved Reports (strictly private per user email / auth.uid())
 create table if not exists public.scans (
   id bigserial primary key,
-  user_id uuid references auth.users(id) on delete cascade,
-  scan_type text not null check (scan_type in ('message', 'link', 'job')),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  owner_email text,
+  scan_type text not null check (scan_type in ('message', 'link', 'job', 'image')),
   input_preview text not null check (char_length(input_preview) <= 300),
   risk_score int not null check (risk_score between 0 and 95),
-  risk_level text not null check (risk_level in ('low', 'moderate', 'elevated', 'high')),
-  language text not null default 'en' check (language in ('en', 'hi', 'as')),
+  risk_level text not null check (risk_level in ('low', 'moderate', 'elevated', 'high', 'unknown')),
+  language text not null default 'en' check (char_length(language) between 2 and 16),
   report_json jsonb not null,
   is_saved boolean not null default false,
   created_at timestamptz not null default now()
@@ -36,7 +38,7 @@ create table if not exists public.scam_patterns (
   pattern text not null check (char_length(pattern) between 3 and 120),
   category text not null check (char_length(category) <= 60),
   severity text not null default 'medium' check (severity in ('low', 'medium', 'high')),
-  language text not null default 'all' check (language in ('all', 'en', 'hi', 'as')),
+  language text not null default 'all' check (char_length(language) between 2 and 16),
   description text not null default '',
   is_active boolean not null default true,
   created_at timestamptz not null default now()
@@ -111,9 +113,9 @@ create policy "Users update own profile" on public.profiles
   for update using (auth.uid() = id)
   with check (auth.uid() = id and role = (select role from public.profiles where id = auth.uid()));
 
--- Scans: strict per-owner access
+-- Scans: strictly private to each user's own account/email
 create policy "Users view own scans" on public.scans
-  for select using (auth.uid() = user_id or public.is_admin());
+  for select using (auth.uid() = user_id);
 create policy "Users insert own scans" on public.scans
   for insert with check (auth.uid() = user_id);
 create policy "Users update own scans" on public.scans
