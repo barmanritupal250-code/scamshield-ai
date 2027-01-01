@@ -4,151 +4,175 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
   <title>Profile — ScamShield AI</title>
-  <meta name="description" content="View your ScamShield AI profile, scan activity, saved reports, and account plan.">
+  <meta name="description" content="Manage your ScamShield AI profile, saved reports, settings, privacy controls, and help centre.">
   <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="profile">
-  <a class="skip-link" href="#main">Skip to main content</a>
-
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="site-logo" href="../index.html">
-        <img src="../assets/images/logo.jpg" alt="" width="34" height="34">
-        <span>ScamShield <span class="logo-accent">AI</span></span>
+      <a href="../dashboard.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Home</span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
-        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          <span>Menu</span>
-        </button>
-        <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="../dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
-          <li><a href="message-checker.html" data-i18n="nav_msg">Message Check</a></li>
-          <li><a href="link-checker.html" data-i18n="nav_link">Link Check</a></li>
-          <li><a href="job-checker.html" data-i18n="nav_job">Job Check</a></li>
-          <li><a href="history.html" data-i18n="nav_history">History</a></li>
-          <li><a href="awareness.html" data-i18n="nav_awareness">Awareness</a></li>
-        </ul>
-      </nav>
-      <div class="header-actions">
-        <label for="lang-switcher" class="visually-hidden">Language</label>
-        <select id="lang-switcher" class="lang-select" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="hi">हिन्दी</option>
-          <option value="as">অসমীয়া</option>
-        </select>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <div id="auth-header-slot">
-          <a href="../login.html" class="btn btn-secondary btn-sm"><span class="btn-auth-label" data-i18n="nav_login">Sign In</span></a>
-        </div>
-      </div>
+      <strong style="font-size:0.98rem;">Profile</strong>
+      <a href="settings.html" class="icon-btn" aria-label="Settings" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </a>
     </div>
   </header>
 
   <main id="main">
-    <div class="container">
-      <div class="page-header">
-        <div>
-          <h1>User Profile</h1>
-          <p>Manage your account details, saved reports, and privacy preferences.</p>
+    <div class="container" style="max-inline-size:720px;display:grid;gap:1.15rem;">
+      <!-- Profile Identity Card -->
+      <section class="card" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <div class="avatar-circle" id="prof-avatar" style="inline-size:60px;block-size:60px;font-size:1.4rem;border-radius:18px;">G</div>
+          <div>
+            <h1 id="prof-name" style="font-size:1.3rem;">Guest User</h1>
+            <p id="prof-email" class="field-hint">On-device guest session</p>
+            <p id="prof-created" class="field-hint" style="font-size:0.76rem;margin-block-start:0.15rem;">History stored locally on device</p>
+          </div>
         </div>
-        <div style="display:flex;gap:0.6rem;">
-          <a href="settings.html" class="btn btn-secondary">Settings</a>
-          <button type="button" class="btn btn-danger" id="profile-logout-btn" hidden>Sign Out</button>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <a href="../login.html" class="btn btn-primary btn-sm" id="prof-signin-cta">Sign In / Sync</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="prof-edit-btn" hidden>Edit Profile</button>
         </div>
-      </div>
+      </section>
 
-      <div id="profile-guest-view" class="card" hidden>
-        <div class="empty-state">
-          <h3>You are browsing as a Guest</h3>
-          <p>Sign in or create a free account to keep scan history, bookmark important reports, and customize privacy and language settings.</p>
-          <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
-            <a href="../login.html" class="btn btn-primary">Sign In</a>
-            <a href="../signup.html" class="btn btn-secondary">Create Free Account</a>
-          </div>
+      <!-- Quick Stats -->
+      <section class="kpi-strip" style="margin:0;">
+        <div class="kpi-mini">
+          <strong id="prof-stat-scans">0</strong>
+          <span>Total Scans</span>
         </div>
-      </div>
-
-      <div id="profile-auth-view" hidden style="display:grid;gap:1.25rem;">
-        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.25rem;">
-          <div style="display:flex;align-items:center;gap:1rem;">
-            <div class="avatar-circle" id="prof-avatar">U</div>
-            <div>
-              <h2 id="prof-name" style="font-size:1.35rem;">—</h2>
-              <p id="prof-email" class="field-hint">—</p>
-              <div style="display:flex;gap:0.45rem;margin-block-start:0.45rem;flex-wrap:wrap;">
-                <span class="badge badge-blue" id="prof-plan">Free</span>
-                <span class="badge badge-neutral" id="prof-role">User</span>
-                <span class="badge badge-cyan" id="prof-lang">EN</span>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-            <a href="admin.html" class="btn btn-secondary" id="prof-admin-btn" hidden>Admin Dashboard</a>
-            <a href="settings.html" class="btn btn-primary">Edit Settings</a>
-          </div>
+        <div class="kpi-mini">
+          <strong id="prof-stat-saved" style="color:var(--cyan-text);">0</strong>
+          <span>Saved Reports</span>
         </div>
-
-        <div class="metrics-grid">
-          <div class="card metric-card">
-            <div class="metric-top"><span>Your Total Scans</span></div>
-            <div class="metric-value" id="prof-stat-scans">0</div>
-          </div>
-          <div class="card metric-card">
-            <div class="metric-top"><span>Saved Reports</span></div>
-            <div class="metric-value" id="prof-stat-saved">0</div>
-          </div>
-          <div class="card metric-card">
-            <div class="metric-top"><span>High-Risk Caught</span></div>
-            <div class="metric-value" id="prof-stat-high">0</div>
-          </div>
+        <div class="kpi-mini">
+          <strong id="prof-stat-high" style="color:var(--red-text);">0</strong>
+          <span>High Risk</span>
         </div>
+      </section>
 
-        <div class="tools-grid">
-          <a href="history.html?saved=1" class="card card-interactive tool-card">
-            <h3>Saved Reports</h3>
-            <p>Access bookmarked risk reports anytime for reference or cybercrime complaints.</p>
-            <span class="tool-cta">Open saved reports →</span>
+      <!-- Menu Rows -->
+      <section class="card" style="padding-block:0.35rem;">
+        <div class="menu-row-list">
+          <a href="history.html?saved=1" class="menu-row">
+            <span class="menu-row-left">
+              <span class="menu-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Saved Reports</strong><span>Open bookmarked scam reports</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
           </a>
-          <a href="settings.html" class="card card-interactive tool-card">
-            <h3>Privacy & Security Settings</h3>
-            <p>Control history storage, OTP masking, theme, language, password, or account deletion.</p>
-            <span class="tool-cta">Manage settings →</span>
+
+          <a href="settings.html" class="menu-row">
+            <span class="menu-row-left">
+              <span class="menu-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Settings</strong><span>Appearance, language, notifications, security</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
           </a>
+
+          <a href="settings.html#privacy-section" class="menu-row">
+            <span class="menu-row-left">
+              <span class="menu-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Privacy Controls</strong><span>History toggle, export JSON, delete data</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <a href="settings.html#security-section" class="menu-row">
+            <span class="menu-row-left">
+              <span class="menu-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Change Password &amp; Security</strong><span>Password updates and active sessions</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <a href="support.html" class="menu-row">
+            <span class="menu-row-left">
+              <span class="menu-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Help &amp; Support Centre</strong><span>FAQs, cybercrime.gov.in &amp; 1930 helpline</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <button type="button" class="menu-row" id="prof-logout-row" hidden style="color:var(--red-text);">
+            <span class="menu-row-left">
+              <span class="menu-row-icon" style="color:var(--red-text);background:var(--red-soft);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </span>
+              <span class="menu-row-text"><strong>Logout</strong><span>End current session safely</span></span>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
-      </div>
+      </section>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>© 2026 <strong>ScamShield AI</strong> — Minimum data collection, maximum control.</div>
-      <div class="footer-links">
-        <a href="awareness.html">Awareness</a>
-        <a href="settings.html">Settings</a>
-      </div>
+  <!-- Edit Profile Dialog -->
+  <dialog id="edit-profile-dialog" class="ss-dialog" closedby="any" aria-labelledby="edit-prof-title">
+    <div class="dialog-header">
+      <h2 id="edit-prof-title" class="card-title">Edit Profile</h2>
+      <button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
     </div>
-  </footer>
+    <form id="edit-profile-form" class="dialog-body form-grid">
+      <div class="field">
+        <label for="ep-name">Full name</label>
+        <input type="text" id="ep-name" class="input" minlength="2" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="ep-photo">Profile photo (optional, stays on device)</label>
+        <input type="file" id="ep-photo" accept="image/*" class="input">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+    </form>
+  </dialog>
+
+  <!-- Logout Confirm Dialog -->
+  <dialog id="logout-dialog" class="ss-dialog" aria-labelledby="logout-title">
+    <div class="dialog-header">
+      <h2 id="logout-title" class="card-title">Logout from ScamShield AI?</h2>
+      <button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p>You can sign back in anytime or continue using basic scanners in Guest mode.</p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" autofocus onclick="this.closest('dialog').close()">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-logout-btn">Logout</button>
+    </div>
+  </dialog>
 
   <nav class="bottom-nav" aria-label="Mobile">
     <a href="../dashboard.html">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span data-i18n="bnav_home">Home</span>
     </a>
-    <a href="message-checker.html">
+    <a href="message-checker.html" data-open-scan-picker>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span data-i18n="bnav_scanner">Scanner</span>
+      <span data-i18n="bnav_scanner">Scan</span>
     </a>
     <a href="history.html">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
@@ -164,6 +188,83 @@
   <script src="../js/supabase-config.js"></script>
   <script src="../js/offline-engine.js"></script>
   <script src="../js/app.js"></script>
-  <script src="../js/auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { api, showToast, formatDate } = window.ScamShield;
+      const editDlg = document.getElementById("edit-profile-dialog");
+      const logoutDlg = document.getElementById("logout-dialog");
+      const avatarEl = document.getElementById("prof-avatar");
+
+      function renderAvatar(name, dataUrl) {
+        if (dataUrl) {
+          avatarEl.textContent = "";
+          avatarEl.style.backgroundImage = `url(${dataUrl})`;
+          avatarEl.style.backgroundSize = "cover";
+          avatarEl.style.backgroundPosition = "center";
+        } else {
+          avatarEl.style.backgroundImage = "";
+          avatarEl.textContent = (name || "G").charAt(0).toUpperCase();
+        }
+      }
+
+      try {
+        const hist = await api("/api/history");
+        const items = hist.items || [];
+        document.getElementById("prof-stat-scans").textContent = String(items.length);
+        document.getElementById("prof-stat-saved").textContent = String(items.filter((x) => x.is_saved).length);
+        document.getElementById("prof-stat-high").textContent = String(items.filter((x) => x.risk_level === "high" || Number(x.risk_score) >= 70).length);
+      } catch {}
+
+      window.addEventListener("ss-auth-ready", (e) => {
+        const auth = e.detail;
+        if (auth?.authenticated && auth.user) {
+          document.getElementById("prof-name").textContent = auth.user.name;
+          document.getElementById("prof-email").textContent = auth.user.email;
+          document.getElementById("prof-created").textContent = auth.user.created_at ? `Member since ${formatDate(auth.user.created_at)}` : "Active account";
+          document.getElementById("ep-name").value = auth.user.name;
+          document.getElementById("prof-signin-cta").hidden = true;
+          document.getElementById("prof-edit-btn").hidden = false;
+          document.getElementById("prof-logout-row").hidden = false;
+          renderAvatar(auth.user.name, auth.user.avatar);
+        }
+      });
+
+      document.getElementById("prof-edit-btn").addEventListener("click", () => editDlg.showModal());
+      document.getElementById("prof-logout-row").addEventListener("click", () => logoutDlg.showModal());
+
+      let pendingAvatar = undefined;
+      document.getElementById("ep-photo").addEventListener("change", (ev) => {
+        const f = ev.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => { pendingAvatar = String(reader.result || ""); };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("edit-profile-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("ep-name").value.trim();
+        try {
+          await api("/api/user/profile", {
+            method: "PATCH",
+            body: JSON.stringify({ name, avatar: pendingAvatar, privacy_save_history: true, privacy_redact_otp: true }),
+          });
+          document.getElementById("prof-name").textContent = name;
+          renderAvatar(name, pendingAvatar);
+          editDlg.close();
+          showToast("Profile updated!", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("confirm-logout-btn").addEventListener("click", async () => {
+        await api("/api/auth/logout", { method: "POST" });
+        logoutDlg.close();
+        showToast("Logged out safely.", "info");
+        setTimeout(() => { window.location.href = "../index.html?welcome=1"; }, 400);
+      });
+    });
+  </script>
 </body>
 </html>

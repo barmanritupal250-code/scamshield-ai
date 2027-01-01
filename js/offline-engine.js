@@ -841,10 +841,12 @@
     const persistScan = (report, lang, skip) => {
       if (skip) return null;
       if (user && user.privacy_save_history === false) return null;
+      const guestPref = localStorage.getItem("ss_save_history_guest");
+      if (!user && guestPref === "false") return null;
       const id = db.nextScanId++;
       db.scans.unshift({
         id,
-        user_id: user ? user.id : null,
+        user_id: user ? user.id : "guest",
         scan_type: report.scan_type,
         input_preview: report.input_preview,
         risk_score: report.score,
@@ -862,73 +864,130 @@
       const r = analyzeMessage(body.message, db.patterns, body.language, body.channel, body.has_screenshot, body.screenshot_name);
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
       r.scan_id = persistScan(r, body.language, body.skip_history);
-      r.saved_to_account = Boolean(user && r.scan_id);
+      r.saved_to_account = Boolean(r.scan_id);
+      return r;
+    }
+    if (method === "POST" && path === "/api/scan/image") {
+      const text = String(body.message || body.extracted_text || "").trim();
+      let r;
+      if (text.length < 5) {
+        r = {
+          scan_type: "image",
+          score: 0,
+          risk_level: "unknown",
+          risk_label: "UNKNOWN",
+          risk_color: "neutral",
+          input_preview: body.screenshot_name ? `[Image] ${body.screenshot_name}` : "[Screenshot]",
+          analysis_engine: "On-Device Privacy Engine (Offline APK)",
+          disclaimer: disclaimer(body.language),
+          summary: "Not enough readable text could be extracted from this screenshot. Never assume an unknown result is safe.",
+          sensitive_redacted: [],
+          signals: [{ title: "Insufficient Readable Text", severity: "low", points: 0, description: "Try a clearer, cropped screenshot or paste the text manually." }],
+          flagged_terms: [],
+          recommendations: [
+            "Upload a sharper screenshot showing the full message text.",
+            "Double-check the sender or URL independently before trusting.",
+          ],
+          untrusted_excerpt: text || "",
+        };
+      } else {
+        r = analyzeMessage(text, db.patterns, body.language, "Screenshot OCR", true, body.screenshot_name);
+        r.scan_type = "image";
+        r.input_preview = `[Image] ${r.input_preview}`.slice(0, 120);
+      }
+      r.scan_id = persistScan(r, body.language, body.skip_history);
+      r.saved_to_account = Boolean(r.scan_id);
       return r;
     }
     if (method === "POST" && path === "/api/scan/link") {
       const r = analyzeUrl(body.url, db.patterns, body.language);
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
       r.scan_id = persistScan(r, body.language, body.skip_history);
-      r.saved_to_account = Boolean(user && r.scan_id);
+      r.saved_to_account = Boolean(r.scan_id);
       return r;
     }
     if (method === "POST" && path === "/api/scan/job") {
       const r = analyzeJob(body.description, body.company_name, body.website, body.salary_claim, db.patterns, body.language);
       if (r.error) throw Object.assign(new Error(r.error), { status: 400 });
       r.scan_id = persistScan(r, body.language, body.skip_history);
-      r.saved_to_account = Boolean(user && r.scan_id);
+      r.saved_to_account = Boolean(r.scan_id);
       return r;
     }
 
+    const ownerId = user ? user.id : "guest";
     if (method === "GET" && path === "/api/history") {
-      if (!user) return { authenticated: false, items: [] };
       const t = parsed.searchParams.get("type") || "";
       const savedOnly = parsed.searchParams.get("saved") === "1";
       const q = (parsed.searchParams.get("q") || "").toLowerCase();
-      let items = db.scans.filter((s) => s.user_id === user.id);
+      const days = Number(parsed.searchParams.get("days") || 0);
+      let items = db.scans.filter((s) => s.user_id === ownerId || (!user && s.user_id === null));
       if (t) items = items.filter((s) => s.scan_type === t);
       if (savedOnly) items = items.filter((s) => s.is_saved);
-      if (q) items = items.filter((s) => s.input_preview.toLowerCase().includes(q));
-      return { authenticated: true, items };
+      if (q) items = items.filter((s) => String(s.input_preview || "").toLowerCase().includes(q));
+      if (days > 0) {
+        const cutoff = Date.now() - days * 86400000;
+        items = items.filter((s) => new Date(s.created_at).getTime() >= cutoff);
+      }
+      return { authenticated: Boolean(user), is_guest: !user, items };
     }
     if (method === "PATCH" && path.startsWith("/api/history/") && path.endsWith("/save")) {
       const id = Number(path.split("/")[3]);
-      const item = db.scans.find((s) => s.id === id && user && s.user_id === user.id);
+      const item = db.scans.find((s) => s.id === id && (s.user_id === ownerId || (!user && s.user_id === null)));
       if (item) item.is_saved = Boolean(body.is_saved);
       saveDb(db);
       return { ok: true, is_saved: item?.is_saved || false };
     }
     if (method === "DELETE" && path === "/api/history") {
-      if (user) db.scans = db.scans.filter((s) => s.user_id !== user.id);
+      db.scans = db.scans.filter((s) => !(s.user_id === ownerId || (!user && s.user_id === null)));
       saveDb(db);
       return { ok: true };
     }
     if (method === "DELETE" && path.startsWith("/api/history/")) {
       const id = Number(path.split("/")[3]);
-      db.scans = db.scans.filter((s) => !(s.id === id && user && s.user_id === user.id));
+      db.scans = db.scans.filter((s) => !(s.id === id && (s.user_id === ownerId || (!user && s.user_id === null))));
       saveDb(db);
       return { ok: true };
     }
+    if (method === "GET" && path === "/api/user/export") {
+      return {
+        exported_at: new Date().toISOString(),
+        app: "ScamShield AI v2.0.0",
+        profile: user ? sanitizeUser(user) : { mode: "guest" },
+        scans: db.scans.filter((s) => s.user_id === ownerId || (!user && s.user_id === null)),
+      };
+    }
     if (method === "PATCH" && path === "/api/user/profile") {
-      if (!user) throw Object.assign(new Error("Sign in first."), { status: 401 });
+      if (!user) {
+        localStorage.setItem("ss_save_history_guest", String(Boolean(body.privacy_save_history)));
+        return { ok: true, message: "Preferences saved on this device." };
+      }
       user.name = body.name || user.name;
       user.language = body.language || user.language;
       user.theme = body.theme || user.theme;
+      if (body.avatar !== undefined) user.avatar = body.avatar;
       user.privacy_save_history = Boolean(body.privacy_save_history);
       user.privacy_redact_otp = Boolean(body.privacy_redact_otp);
       saveDb(db);
       return { ok: true, message: "Preferences saved on device." };
     }
     if (method === "POST" && path === "/api/user/password") {
-      return { ok: true, message: "Password preference updated (offline mode)." };
+      if (!user) throw Object.assign(new Error("Sign in first to change password."), { status: 401 });
+      if (body.new_password && String(body.new_password).length >= 8) {
+        user.pw_hash = simpleHash(String(body.new_password));
+        saveDb(db);
+      }
+      return { ok: true, message: "Password updated on device." };
     }
     if (method === "DELETE" && path === "/api/user/account") {
       if (user) {
         db.users = db.users.filter((u) => u.id !== user.id);
         db.scans = db.scans.filter((s) => s.user_id !== user.id);
         db.sessionUserId = null;
-        saveDb(db);
+      } else {
+        db.scans = db.scans.filter((s) => s.user_id !== "guest" && s.user_id !== null);
+        localStorage.removeItem("ss_guest_mode");
       }
+      saveDb(db);
       return { ok: true };
     }
     if (method === "POST" && path === "/api/reports") {

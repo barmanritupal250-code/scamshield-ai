@@ -1,12 +1,12 @@
 /* ==========================================================================
-   ScamShield AI — Core Design System (style.css)
-   Palette: Dark Navy (#070D1B), Electric Blue (#2563EB), Cyan (#06B6D4),
-            Amber (#F59E0B), Red (#EF4444), Green (#10B981)
+   ScamShield AI v2.0 — Core Design System (style.css)
+   Palette: Deep Navy (#091426), Card Navy (#10233D), Primary Blue (#1677ED),
+            AI Cyan (#25C8E8), Low Risk (#20B981), Caution (#E9A23B), Risk (#EF4444)
    Theme switching via <meta name="color-scheme"> + CSS light-dark()
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
@@ -20,67 +20,72 @@
 
   /* Fonts */
   --font-sans: "Inter", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: "Inter", "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Core Surfaces (light / dark) */
-  --bg: light-dark(#f3f6fb, #070d1b);
-  --bg-subtle: light-dark(#e9eff8, #0a1224);
-  --surface: light-dark(#ffffff, #0e172c);
-  --surface-raised: light-dark(#f8fafd, #13203b);
-  --surface-hover: light-dark(#eef3fa, #182848);
-  --surface-glass: light-dark(rgba(255, 255, 255, 0.86), rgba(10, 18, 36, 0.86));
+  --bg: light-dark(#f4f7fc, #091426);
+  --bg-subtle: light-dark(#e9f0fa, #0d1b33);
+  --surface: light-dark(#ffffff, #10233d);
+  --surface-raised: light-dark(#f8fafd, #152b4a);
+  --surface-hover: light-dark(#edf3fc, #1a3459);
+  --surface-glass: light-dark(rgba(255, 255, 255, 0.9), rgba(9, 20, 38, 0.88));
 
   /* Borders */
-  --border: light-dark(rgba(15, 23, 42, 0.12), rgba(148, 163, 184, 0.16));
-  --border-strong: light-dark(rgba(15, 23, 42, 0.2), rgba(148, 163, 184, 0.28));
+  --border: light-dark(rgba(9, 20, 38, 0.11), rgba(148, 163, 184, 0.16));
+  --border-strong: light-dark(rgba(9, 20, 38, 0.2), rgba(148, 163, 184, 0.28));
 
   /* Text */
-  --text: light-dark(#0b1324, #f1f5f9);
-  --text-secondary: light-dark(#334155, #b4c0d3);
-  --text-muted: light-dark(#5c6b80, #7f91ac);
+  --text: light-dark(#091426, #f1f6fd);
+  --text-secondary: light-dark(#334155, #b8c7dc);
+  --text-muted: light-dark(#5b6c84, #7f96b5);
   --text-on-accent: #ffffff;
 
   /* Brand & Semantic Accents */
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: light-dark(rgba(37, 99, 235, 0.1), rgba(59, 130, 246, 0.16));
-  --primary-text: light-dark(#1d4ed8, #60a5fa);
+  --primary: #1677ed;
+  --primary-hover: #1162c8;
+  --primary-soft: light-dark(rgba(22, 119, 237, 0.1), rgba(22, 119, 237, 0.18));
+  --primary-text: light-dark(#125ec0, #5ca8ff);
 
-  --cyan: #06b6d4;
-  --cyan-soft: light-dark(rgba(6, 182, 212, 0.11), rgba(34, 211, 238, 0.14));
-  --cyan-text: light-dark(#0e7490, #22d3ee);
+  --cyan: #25c8e8;
+  --cyan-soft: light-dark(rgba(37, 200, 232, 0.12), rgba(37, 200, 232, 0.15));
+  --cyan-text: light-dark(#0b7f98, #25c8e8);
 
-  --amber: #f59e0b;
-  --amber-soft: light-dark(rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.16));
-  --amber-text: light-dark(#b45309, #fbbf24);
+  --amber: #e9a23b;
+  --amber-soft: light-dark(rgba(233, 162, 59, 0.15), rgba(233, 162, 59, 0.17));
+  --amber-text: light-dark(#a16207, #f3b85a);
 
   --red: #ef4444;
-  --red-soft: light-dark(rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.16));
+  --red-soft: light-dark(rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.17));
   --red-text: light-dark(#b91c1c, #f87171);
 
-  --green: #10b981;
-  --green-soft: light-dark(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.15));
-  --green-text: light-dark(#047857, #34d399);
+  --green: #20b981;
+  --green-soft: light-dark(rgba(32, 185, 129, 0.12), rgba(32, 185, 129, 0.16));
+  --green-text: light-dark(#0b7a52, #36d399);
 
   /* Elevation & Radii */
-  --shadow-sm: light-dark(0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35));
-  --shadow-md: light-dark(0 8px 24px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(0, 0, 0, 0.45));
-  --shadow-lg: light-dark(0 16px 40px rgba(15, 23, 42, 0.12), 0 20px 50px rgba(0, 0, 0, 0.55));
+  --shadow-sm: light-dark(0 1px 2px rgba(9, 20, 38, 0.06), 0 2px 4px rgba(0, 0, 0, 0.35));
+  --shadow-md: light-dark(0 8px 24px rgba(9, 20, 38, 0.08), 0 10px 28px rgba(0, 0, 0, 0.45));
+  --shadow-lg: light-dark(0 16px 40px rgba(9, 20, 38, 0.12), 0 20px 50px rgba(0, 0, 0, 0.55));
 
-  --radius-sm: 8px;
+  --radius-sm: 10px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
   /* Spacing & Layout */
-  --container-max: 1200px;
-  --header-height: 68px;
+  --container-max: 1120px;
+  --header-height: 64px;
   --bottom-nav-height: 68px;
-  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 230ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+
+/* Text size accessibility scaling */
+html[data-text-scale="sm"] { font-size: 14.5px; }
+html[data-text-scale="md"] { font-size: 16px; }
+html[data-text-scale="lg"] { font-size: 17.5px; }
 
 /* Base Reset */
 *,
@@ -107,20 +112,26 @@ body {
   color: var(--text);
   background-color: var(--bg);
   background-image: radial-gradient(
-    ellipse 80% 50% at 50% -12%,
-    light-dark(rgba(37, 99, 235, 0.07), rgba(37, 99, 235, 0.14)),
+    ellipse 85% 48% at 50% -10%,
+    light-dark(rgba(22, 119, 237, 0.08), rgba(22, 119, 237, 0.16)),
     transparent 65%
   );
   background-repeat: no-repeat;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
-  transition: opacity 150ms ease;
+  transition: background-color var(--transition-base), color var(--transition-base);
 }
 
-body:not([data-page="login"]):not([data-page="signup"]) {
-  visibility: hidden;
-  opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: ssPageIn 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes ssPageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 img,

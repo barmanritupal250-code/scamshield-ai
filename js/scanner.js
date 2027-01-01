@@ -77,17 +77,77 @@
           ]
         ),
         el("div", { className: "risk-summary" }, [
-          el("span", { className: `badge ${badgeCls}`, text: report.risk_label || "Assessment" }),
-          el("h3", { text: score >= 70 ? "High Caution Advised" : score >= 45 ? "Elevated Caution Advised" : score >= 20 ? "Moderate Signals Detected" : "Low Automated Risk Signals" }),
+          el("span", { className: `badge ${badgeCls}`, text: report.risk_label || (level === "unknown" ? "UNKNOWN" : "Assessment") }),
+          el("h3", {
+            text:
+              level === "unknown"
+                ? "Not Enough Information"
+                : score >= 70
+                  ? "High Risk — Do Not Proceed"
+                  : score >= 45
+                    ? "Medium Risk — Verify First"
+                    : score >= 20
+                      ? "Caution — Some Signs Found"
+                      : "Low Risk Signals",
+          }),
           el("p", { text: report.summary || "" }),
         ]),
       ])
     );
 
-    // 2. Non-certainty disclaimer (core trust principle)
+    // 2. Non-certainty & non-probability disclaimer (core trust principle)
     card.appendChild(
       el("div", { className: "callout callout-info" }, [
-        el("span", { text: report.disclaimer || "ScamShield AI provides an evidence-based risk assessment and cannot declare any message 100% genuine or fake." }),
+        el("span", {
+          text:
+            report.disclaimer ||
+            "This score (0–95) reflects detected warning signals — it is NOT a calibrated scam probability and cannot guarantee any message or link is 100% safe.",
+        }),
+      ])
+    );
+
+    // 2b. Quick Share / Print PDF / Save actions
+    card.appendChild(
+      el("div", { className: "report-action-row no-print" }, [
+        el("button", {
+          type: "button",
+          className: "btn btn-secondary btn-sm",
+          text: "Share Report",
+          onClick: async () => {
+            const summaryText = `ScamShield AI Report\nRisk: ${report.risk_label || level.toUpperCase()} (Signal score: ${score}/95)\nSummary: ${report.summary || ""}\n\nNote: Signal indicator only — always verify independently.`;
+            try {
+              if (navigator.share) {
+                await navigator.share({ title: "ScamShield AI Security Report", text: summaryText });
+              } else {
+                await navigator.clipboard.writeText(summaryText);
+                showToast("Report summary copied to clipboard!", "success");
+              }
+            } catch {}
+          },
+        }),
+        el("button", {
+          type: "button",
+          className: "btn btn-secondary btn-sm",
+          text: "Save / Print PDF",
+          onClick: () => window.print(),
+        }),
+        report.scan_id
+          ? el("button", {
+              type: "button",
+              className: "btn btn-primary btn-sm",
+              text: "Save Report",
+              onClick: async (ev) => {
+                try {
+                  await api(`/api/history/${report.scan_id}/save`, { method: "PATCH", body: JSON.stringify({ is_saved: true }) });
+                  ev.currentTarget.textContent = "✓ Saved";
+                  ev.currentTarget.disabled = true;
+                  showToast("Report saved to History!", "success");
+                } catch (err) {
+                  showToast(err.message, "error");
+                }
+              },
+            })
+          : null,
       ])
     );
 

@@ -4,199 +4,198 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
-  <title>Settings & Privacy — ScamShield AI</title>
-  <meta name="description" content="Configure language (English, Hindi, Assamese), theme (Dark, Light, System), privacy controls, password, and account deletion.">
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
+  <title>Settings — ScamShield AI</title>
+  <meta name="description" content="Appearance, Language, Notifications, Privacy, Security, and About settings for ScamShield AI.">
   <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body data-page="settings">
-  <a class="skip-link" href="#main">Skip to main content</a>
-
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="site-logo" href="../index.html">
-        <img src="../assets/images/logo.jpg" alt="" width="34" height="34">
-        <span>ScamShield <span class="logo-accent">AI</span></span>
+      <a href="profile.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Profile</span>
       </a>
-      <nav class="site-nav" aria-label="Primary">
-        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          <span>Menu</span>
-        </button>
-        <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="../dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
-          <li><a href="message-checker.html" data-i18n="nav_msg">Message Check</a></li>
-          <li><a href="link-checker.html" data-i18n="nav_link">Link Check</a></li>
-          <li><a href="job-checker.html" data-i18n="nav_job">Job Check</a></li>
-          <li><a href="history.html" data-i18n="nav_history">History</a></li>
-          <li><a href="awareness.html" data-i18n="nav_awareness">Awareness</a></li>
-        </ul>
-      </nav>
-      <div class="header-actions">
-        <label for="lang-switcher" class="visually-hidden">Language</label>
-        <select id="lang-switcher" class="lang-select" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="hi">हिन्दी</option>
-          <option value="as">অসমীয়া</option>
-        </select>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <div id="auth-header-slot">
-          <a href="../login.html" class="btn btn-secondary btn-sm"><span class="btn-auth-label" data-i18n="nav_login">Sign In</span></a>
-        </div>
-      </div>
+      <strong style="font-size:0.98rem;">Settings</strong>
+      <span style="inline-size:64px;"></span>
     </div>
   </header>
 
   <main id="main">
-    <div class="container">
-      <div class="page-header">
-        <div>
-          <h1>Settings & Privacy</h1>
-          <p>Customize language, color theme, history storage, password security, and account deletion.</p>
+    <div class="container settings-stack">
+      <!-- A. Appearance -->
+      <section class="card" aria-labelledby="sec-appearance">
+        <h2 id="sec-appearance" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2"/></svg>
+          <span>A. Appearance</span>
+        </h2>
+        <div class="theme-options" role="group" aria-label="Color theme" style="margin-block-end:0.9rem;">
+          <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span>Dark mode</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2"/></svg>
+            <span>Light mode</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="system" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+            <span id="system-theme-label">System default</span>
+          </button>
         </div>
-      </div>
-
-      <div class="settings-grid">
-        <!-- Appearance & Language (works for guests & users) -->
-        <div class="card form-grid">
-          <div>
-            <h2 class="card-title">Appearance & Theme</h2>
-            <p class="card-subtitle">Choose Dark Navy (default), crisp Light mode, or follow your OS setting.</p>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>Text size</strong><span>Adjust readability across all screens</span></div>
+          <div class="segmented-control" role="group" aria-label="Text size">
+            <button type="button" class="segmented-btn" data-text-size="sm" aria-pressed="false">Small</button>
+            <button type="button" class="segmented-btn" data-text-size="md" aria-pressed="true">Normal</button>
+            <button type="button" class="segmented-btn" data-text-size="lg" aria-pressed="false">Large</button>
           </div>
-          <div class="theme-options" role="group" aria-label="Color theme">
-            <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-              <span>Dark Navy</span>
-            </button>
-            <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-              <span>Light</span>
-            </button>
-            <button type="button" class="theme-option" data-theme-choice="system" aria-pressed="false">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span id="system-theme-label">System</span>
-            </button>
+        </div>
+      </section>
+
+      <!-- B. Language -->
+      <section class="card" aria-labelledby="sec-lang">
+        <h2 id="sec-lang" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>B. Language</span>
+        </h2>
+        <div class="field">
+          <label for="settings-lang">App &amp; report language</label>
+          <select id="settings-lang" class="select">
+            <option value="en">English</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="as">Assamese (অসমীয়া)</option>
+            <option value="bn">Bengali (বাংলা)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- C. Notifications -->
+      <section class="card" aria-labelledby="sec-notif">
+        <h2 id="sec-notif" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>C. Notifications</span>
+        </h2>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>Security awareness alerts</strong><span>Active scam warnings and tips</span></div>
+          <label class="switch-toggle"><input type="checkbox" data-notif-key="awareness" checked aria-label="Security awareness alerts"></label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>Scan completion notifications</strong><span>Notify when long OCR checks finish</span></div>
+          <label class="switch-toggle"><input type="checkbox" data-notif-key="scans" checked aria-label="Scan completion notifications"></label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>App updates</strong><span>New detection rules and releases</span></div>
+          <label class="switch-toggle"><input type="checkbox" data-notif-key="updates" checked aria-label="App updates"></label>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>Promotional notifications</strong><span>Optional tips and announcements</span></div>
+          <label class="switch-toggle"><input type="checkbox" data-notif-key="promo" aria-label="Promotional notifications"></label>
+        </div>
+      </section>
+
+      <!-- D. Privacy -->
+      <section class="card" id="privacy-section" aria-labelledby="sec-privacy">
+        <h2 id="sec-privacy" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>D. Privacy</span>
+        </h2>
+        <form id="settings-profile-form" class="form-grid">
+          <input type="hidden" id="settings-name">
+          <div class="settings-row">
+            <div class="settings-row-info"><strong>Save scan history</strong><span>Keep past reports locally or synced</span></div>
+            <label class="switch-toggle"><input type="checkbox" id="settings-save-history" checked aria-label="Save scan history"></label>
           </div>
+          <div class="settings-row">
+            <div class="settings-row-info"><strong>Auto-mask OTPs &amp; secrets</strong><span>Redact sensitive numbers before analysis</span></div>
+            <label class="switch-toggle"><input type="checkbox" id="settings-redact-otp" checked aria-label="Auto-mask OTPs"></label>
+          </div>
+          <div class="field-btn-row" style="margin-block-start:0.35rem;">
+            <button type="submit" class="btn btn-primary btn-sm">Save Privacy Preferences</button>
+            <a href="history.html" class="btn btn-secondary btn-sm">Manage History</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-all-data-btn">Export Data (JSON)</button>
+          </div>
+        </form>
+        <div class="settings-row" style="margin-block-start:0.65rem;padding-block-end:0;">
+          <div class="settings-row-info">
+            <strong style="color:var(--red-text);">Delete account &amp; all data</strong>
+            <span>Permanently erase local profile, scans &amp; sessions</span>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="open-delete-account-btn">Delete Data</button>
+        </div>
+        <div style="margin-block-start:0.6rem;">
+          <a href="support.html#privacy" style="font-size:0.84rem;">Read Privacy Policy →</a>
+        </div>
+      </section>
 
-          <hr class="divider">
-
+      <!-- E. Security -->
+      <section class="card" id="security-section" aria-labelledby="sec-security">
+        <h2 id="sec-security" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>E. Security</span>
+        </h2>
+        <form id="password-change-form" class="form-grid" style="margin-block-end:0.9rem;">
           <div class="field">
-            <label for="settings-lang">App & report language</label>
-            <select id="settings-lang" class="select">
-              <option value="en">English (EN)</option>
-              <option value="hi">हिन्दी (Hindi)</option>
-              <option value="as">অসমীয়া (Assamese)</option>
-            </select>
+            <label for="pw-current">Current password</label>
+            <input type="password" id="pw-current" class="input" autocomplete="current-password" required>
           </div>
-        </div>
-
-        <!-- Privacy & Profile Form -->
-        <div class="card">
-          <h2 class="card-title">Privacy & Account Preferences</h2>
-          <p class="card-subtitle" style="margin-block-end:1rem;">Control minimum data collection and what gets stored in your account.</p>
-
-          <form id="settings-profile-form" class="form-grid">
-            <div class="field">
-              <label for="settings-name">Display name</label>
-              <input type="text" id="settings-name" class="input" minlength="2" maxlength="80" placeholder="Sign in to edit profile">
-            </div>
-
-            <label class="checkbox-row">
-              <input type="checkbox" id="settings-save-history" checked>
-              <span>Save my scan history so I can review or bookmark reports later</span>
-            </label>
-
-            <label class="checkbox-row">
-              <input type="checkbox" id="settings-redact-otp" checked>
-              <span>Automatically mask OTPs, PINs, passwords, and card-like numbers before inspection</span>
-            </label>
-
-            <div>
-              <button type="submit" class="btn btn-primary" id="save-settings-btn">Save Preferences</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Password Change -->
-        <div class="card">
-          <h2 class="card-title">Change Password</h2>
-          <p class="card-subtitle" style="margin-block-end:1rem;">Requires an active signed-in session.</p>
-          <form id="password-change-form" class="form-grid">
-            <div class="field">
-              <label for="pw-current">Current password</label>
-              <div class="password-wrap">
-                <input type="password" id="pw-current" class="input" autocomplete="current-password" required>
-                <button type="button" class="password-toggle" data-toggle-password="pw-current">Show</button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="pw-new">New password</label>
-              <div class="password-wrap">
-                <input type="password" id="pw-new" class="input" autocomplete="new-password" minlength="8" required>
-                <button type="button" class="password-toggle" data-toggle-password="pw-new">Show</button>
-              </div>
-            </div>
-            <div>
-              <button type="submit" class="btn btn-secondary">Update Password</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Danger Zone: Account Deletion -->
-        <div class="card" style="border-color:rgba(239,68,68,0.35);">
-          <h2 class="card-title" style="color:var(--red-text);">Danger Zone</h2>
-          <p class="card-subtitle" style="margin-block-end:1rem;">Permanently delete your account, active sessions, and all saved scan history.</p>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-            <a href="history.html" class="btn btn-secondary">Manage Scan History</a>
-            <button type="button" class="btn btn-danger" id="open-delete-account-btn">Delete Account</button>
+          <div class="field">
+            <label for="pw-new">New password (min 8 chars)</label>
+            <input type="password" id="pw-new" class="input" autocomplete="new-password" minlength="8" required>
           </div>
+          <button type="submit" class="btn btn-secondary btn-sm">Change Password</button>
+        </form>
+        <div class="settings-row">
+          <div class="settings-row-info"><strong>Active login session</strong><span>This Android / Browser device</span></div>
+          <button type="button" class="btn btn-danger btn-sm" id="signout-all-btn">Sign Out All</button>
         </div>
-      </div>
+      </section>
+
+      <!-- F. About -->
+      <section class="card" aria-labelledby="sec-about">
+        <h2 id="sec-about" class="settings-group-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>F. About</span>
+        </h2>
+        <div class="menu-row-list">
+          <div class="settings-row"><div class="settings-row-info"><strong>App version</strong><span>ScamShield AI v2.0.0</span></div><span class="badge badge-cyan">Latest</span></div>
+          <a href="support.html" class="menu-row"><span class="menu-row-text"><strong>Help Centre &amp; FAQs</strong><span>Guides, 1930 helpline &amp; cybercrime.gov.in</span></span><span>→</span></a>
+          <a href="support.html#terms" class="menu-row"><span class="menu-row-text"><strong>Terms &amp; Conditions</strong><span>Non-certainty notice &amp; safe usage</span></span><span>→</span></a>
+          <div class="settings-row"><div class="settings-row-info"><strong>About ScamShield AI</strong><span>Check Before You Trust — AI Powered Cybersecurity</span></div></div>
+        </div>
+      </section>
     </div>
   </main>
 
-  <!-- Delete Confirmation Dialog -->
-  <dialog id="delete-account-dialog" class="ss-dialog" closedby="any" aria-labelledby="delete-dialog-title">
+  <dialog id="delete-account-dialog" class="ss-dialog" aria-labelledby="del-title">
     <div class="dialog-header">
-      <h2 id="delete-dialog-title" class="card-title" style="color:var(--red-text);">Confirm Account Deletion</h2>
-      <button type="button" class="icon-btn" id="close-delete-dialog" aria-label="Close dialog">✕</button>
+      <h2 id="del-title" class="card-title">Delete account &amp; all data?</h2>
+      <button type="button" class="icon-btn" id="close-delete-dialog" aria-label="Close">✕</button>
     </div>
     <div class="dialog-body">
-      <p>This will permanently remove your ScamShield AI profile, sessions, and all saved scan history from this server. This action cannot be undone.</p>
+      <p>This permanently deletes your profile, saved reports, and scan history from this device/account. This cannot be undone.</p>
     </div>
     <div class="dialog-footer">
-      <button type="button" class="btn btn-secondary" id="cancel-delete-account">Cancel</button>
-      <button type="button" class="btn btn-danger" id="confirm-delete-account">Yes, Delete My Account</button>
+      <button type="button" class="btn btn-secondary" id="cancel-delete-account" autofocus>Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-delete-account">Delete Permanently</button>
     </div>
   </dialog>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>© 2026 <strong>ScamShield AI</strong> — Privacy by design.</div>
-      <div class="footer-links">
-        <a href="profile.html">Profile</a>
-        <a href="awareness.html">Awareness</a>
-      </div>
-    </div>
-  </footer>
 
   <nav class="bottom-nav" aria-label="Mobile">
     <a href="../dashboard.html">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       <span data-i18n="bnav_home">Home</span>
     </a>
-    <a href="message-checker.html">
+    <a href="message-checker.html" data-open-scan-picker>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span data-i18n="bnav_scanner">Scanner</span>
+      <span data-i18n="bnav_scanner">Scan</span>
     </a>
     <a href="history.html">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
@@ -209,8 +208,63 @@
   </nav>
 
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="../js/supabase-config.js"></script>
   <script src="../js/offline-engine.js"></script>
   <script src="../js/app.js"></script>
   <script src="../js/settings.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { applyTextScale, getTextScale, api, showToast } = window.ScamShield;
+
+      // Text size buttons
+      const sizeBtns = document.querySelectorAll("[data-text-size]");
+      const syncSize = () => {
+        const cur = getTextScale();
+        sizeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-text-size") === cur)));
+      };
+      sizeBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          applyTextScale(b.getAttribute("data-text-size"));
+          syncSize();
+          showToast("Text size updated.", "info");
+        });
+      });
+      syncSize();
+
+      // Notification preferences persistence
+      const savedNotif = JSON.parse(localStorage.getItem("ss_notif_prefs") || "{}");
+      document.querySelectorAll("[data-notif-key]").forEach((chk) => {
+        const k = chk.getAttribute("data-notif-key");
+        if (typeof savedNotif[k] === "boolean") chk.checked = savedNotif[k];
+        chk.addEventListener("change", () => {
+          savedNotif[k] = chk.checked;
+          localStorage.setItem("ss_notif_prefs", JSON.stringify(savedNotif));
+          showToast("Notification preference saved.", "info");
+        });
+      });
+
+      // Data export (JSON)
+      document.getElementById("export-all-data-btn")?.addEventListener("click", async () => {
+        try {
+          const data = await api("/api/user/export");
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "scamshield-ai-my-data.json";
+          a.click();
+          showToast("Exported your data as JSON.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      // Sign out all sessions
+      document.getElementById("signout-all-btn")?.addEventListener("click", async () => {
+        await api("/api/auth/logout", { method: "POST" });
+        showToast("Signed out from all sessions.", "info");
+        setTimeout(() => { window.location.href = "../index.html?welcome=1"; }, 400);
+      });
+    });
+  </script>
 </body>
 </html>

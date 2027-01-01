@@ -87,7 +87,7 @@ jobs:
           cat > "$RES/values/ic_launcher_background.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="ic_launcher_background">#070D1B</color>
+              <color name="ic_launcher_background">#091426</color>
           </resources>
           XML
           cat > "$RES/mipmap-anydpi-v26/ic_launcher.xml" <<'XML'
@@ -108,17 +108,17 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
-                  <item name="colorPrimary">#2563EB</item>
-                  <item name="colorPrimaryDark">#070D1B</item>
-                  <item name="colorAccent">#06B6D4</item>
+                  <item name="colorPrimary">#1677ED</item>
+                  <item name="colorPrimaryDark">#091426</item>
+                  <item name="colorAccent">#25C8E8</item>
               </style>
 
               <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
                   <item name="windowActionBar">false</item>
                   <item name="windowNoTitle">true</item>
-                  <item name="android:background">#070D1B</item>
-                  <item name="android:statusBarColor">#070D1B</item>
-                  <item name="android:navigationBarColor">#070D1B</item>
+                  <item name="android:background">#091426</item>
+                  <item name="android:statusBarColor">#091426</item>
+                  <item name="android:navigationBarColor">#091426</item>
                   <item name="android:windowLightStatusBar">false</item>
                   <item name="android:fitsSystemWindows">true</item>
                   <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
@@ -126,8 +126,8 @@ jobs:
 
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
                   <item name="android:background">@drawable/splash</item>
-                  <item name="android:statusBarColor">#070D1B</item>
-                  <item name="android:navigationBarColor">#070D1B</item>
+                  <item name="android:statusBarColor">#091426</item>
+                  <item name="android:navigationBarColor">#091426</item>
               </style>
           </resources>
           XML
@@ -148,8 +148,8 @@ jobs:
                   super.onCreate(savedInstanceState);
                   Window window = getWindow();
                   WindowCompat.setDecorFitsSystemWindows(window, true);
-                  window.setStatusBarColor(Color.parseColor("#070D1B"));
-                  window.setNavigationBarColor(Color.parseColor("#070D1B"));
+                  window.setStatusBarColor(Color.parseColor("#091426"));
+                  window.setNavigationBarColor(Color.parseColor("#091426"));
                   WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
                   if (controller != null) {
                       controller.setAppearanceLightStatusBars(false);
@@ -160,7 +160,7 @@ jobs:
           JAVA
 
           VER=$(node -p "require('./package.json').version")
-          sed -i 's/versionCode [0-9]\+/versionCode 6/' android/app/build.gradle
+          sed -i 's/versionCode [0-9]\+/versionCode 7/' android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"${VER}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
@@ -201,12 +201,15 @@ jobs:
           generate_release_notes: true
           name: ScamShield AI v${{ steps.pkg.outputs.version }}
           body: |
-            ## ScamShield AI v${{ steps.pkg.outputs.version }} — Android APK + AAB
-            - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on Android.
+            ## ScamShield AI v${{ steps.pkg.outputs.version }} — Personal Premium UI/UX APK & AAB
+            - **Direct Install (APK):** Download **${{ steps.pkg.outputs.apk }}** to install directly on your Android phone.
             - **Play Store Bundle (AAB):** Download **${{ steps.pkg.outputs.aab }}** (unsigned — sign with your upload keystore before Play Console upload).
 
-            ### What's New in v1.4.0
-            - **Real Gmail Account Chooser (`prompt=select_account`):** Tapping **Continue with Google** opens the Android system browser (`@capacitor/browser`) showing ALL of your logged-in Gmail accounts so you can pick any email — avoiding Google's WebView `disallowed_useragent` block.
-            - **Standard Sign in with Apple (`scopes: name email`):** Opens Apple's standard Sign-In screen and returns directly to the app via `com.scamshield.ai://login-callback` (`@capacitor/app`).
-            - **PKCE Code Exchange:** Automatically closes the browser tab after login and exchanges the OAuth code cleanly for a session.
-            - **Setup Note:** Real Google, Apple, and GitHub logins require enabling those providers in your **Supabase Auth** project and entering `SUPABASE_URL` + `SUPABASE_ANON_KEY` (via GitHub Secrets or the in-app **Configure OAuth** dialog).
+            ### What's New in v2.0.0
+            - **Complete Premium Cybersecurity Redesign:** Deep Navy (`#091426`), Card Navy (`#10233D`), Primary Blue (`#1677ED`), AI Cyan (`#25C8E8`), Low Risk (`#20B981`), Caution (`#E9A23B`), Risk (`#EF4444`), Inter typography, rounded cards/buttons, and crisp Light & System themes.
+            - **Native App Entry Flow:** Animated **Splash Screen** → **Welcome Screen** (`Get Started`, `Login`, `Continue as Guest`) with offline safety.
+            - **Redesigned Dashboard:** *Stay Safe Online* hero, **Start Security Scan** picker sheet, 2×2 action grid (**Message Scan, Link Scan, Job Check, Image Scan**), compact KPI strip, **Recent Activity**, notification alerts bell, and 4-tab native bottom navigation.
+            - **Dedicated Image / Screenshot Scanner:** Privacy warning before upload, gallery picker, preview, OCR extraction, offline fallback, and full report.
+            - **6-Section Settings:** Appearance (Dark/Light/System + Text Size), Language (**English, Hindi, Assamese, Bengali**), Notifications, Privacy (history toggle, export JSON, delete data), Security, and About.
+            - **Help & Support Centre:** FAQs, Report Incorrect Result, Privacy Policy, Terms, and India Cybercrime Helpline **1930** / `cybercrime.gov.in`.
+            - **Enhanced Reports:** Explicit `LOW / MEDIUM / HIGH / UNKNOWN` risk tiers, non-probability indicator disclaimer, Share Report, and Save/Print PDF.

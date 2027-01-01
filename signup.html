@@ -4,32 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
   <title>Create Account — ScamShield AI</title>
-  <meta name="description" content="Sign up for ScamShield AI using Google, Apple, GitHub, or Email to unlock message, screenshot, link, and job scanners.">
+  <meta name="description" content="Create a ScamShield AI account to save scan reports, sync preferences, and customize security alerts.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body data-page="signup">
-  <a class="skip-link" href="#main">Skip to main content</a>
-
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <div class="site-logo">
-        <img src="assets/images/logo.jpg" alt="" width="34" height="34">
-        <span>ScamShield <span class="logo-accent">AI</span></span>
-      </div>
+      <a href="index.html?welcome=1" class="back-link" aria-label="Back to Welcome">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Back</span>
+      </a>
       <div class="header-actions">
         <label for="lang-switcher" class="visually-hidden">Language</label>
         <select id="lang-switcher" class="lang-select" aria-label="Language">
           <option value="en">EN</option>
           <option value="hi">हिन्दी</option>
           <option value="as">অসমীয়া</option>
+          <option value="bn">বাংলা</option>
         </select>
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
@@ -43,48 +43,22 @@
     <div class="container auth-layout">
       <div class="card auth-card">
         <div class="auth-brand">
-          <img src="assets/images/logo.jpg" alt="ScamShield AI logo" width="48" height="48">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true" style="flex-shrink:0;">
+            <path d="M32 6L11 15V30.5C11 43.9 20 55 32 58.5C44 55 53 43.9 53 30.5V15L32 6Z" fill="#091426" stroke="#1677ED" stroke-width="3.8" stroke-linejoin="round"/>
+            <path d="M22.5 32.5L29 39L42.5 24.5" stroke="#25C8E8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
           <div>
-            <h1 style="font-size:1.45rem;">Create Free Account</h1>
-            <p class="field-hint">Continue with Google, Apple, GitHub, or Email</p>
+            <h1 style="font-size:1.45rem;">Create Account</h1>
+            <p class="field-hint">Save reports &amp; sync your protection</p>
           </div>
         </div>
 
         <div id="auth-error-banner" class="callout callout-danger" role="alert" hidden style="margin-block-end:1rem;"></div>
 
-        <!-- Social OAuth Providers -->
-        <div class="oauth-stack" role="group" aria-label="Social sign up options">
-          <button type="button" class="btn-oauth btn-oauth-google" data-oauth-provider="google">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
-              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11c.95-2.84 3.6-4.95 6.72-4.95z"/>
-            </svg>
-            <span>Continue with Google</span>
-          </button>
-
-          <button type="button" class="btn-oauth btn-oauth-apple" data-oauth-provider="apple">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
-            </svg>
-            <span>Continue with Apple</span>
-          </button>
-
-          <button type="button" class="btn-oauth btn-oauth-github" data-oauth-provider="github">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.82.58A12 12 0 0 0 12 .5z"/>
-            </svg>
-            <span>Continue with GitHub</span>
-          </button>
-        </div>
-
-        <div class="auth-divider">or sign up with email</div>
-
         <form id="signup-form" class="form-grid">
           <div class="field">
             <label for="signup-name">Full name</label>
-            <input type="text" id="signup-name" name="fullname" class="input" autocomplete="name" enterkeyhint="next" required minlength="2" maxlength="80" data-error="signup-name-err" placeholder="Your name">
+            <input type="text" id="signup-name" name="fullname" class="input" autocomplete="name" enterkeyhint="next" required minlength="2" maxlength="80" data-error="signup-name-err" placeholder="Your full name">
             <span id="signup-name-err" class="error-msg">Please enter your name (at least 2 characters).</span>
           </div>
 
@@ -100,23 +74,51 @@
               <option value="en">English</option>
               <option value="hi">हिन्दी (Hindi)</option>
               <option value="as">অসমীয়া (Assamese)</option>
+              <option value="bn">বাংলা (Bengali)</option>
             </select>
           </div>
 
           <div class="field">
             <label for="signup-password">Password</label>
             <div class="password-wrap">
-              <input type="password" id="signup-password" name="password" class="input" autocomplete="new-password" enterkeyhint="done" required minlength="8" data-error="signup-pw-err" placeholder="At least 8 characters">
+              <input type="password" id="signup-password" name="password" class="input" autocomplete="new-password" enterkeyhint="next" required minlength="8" data-error="signup-pw-err" placeholder="At least 8 characters">
               <button type="button" class="password-toggle" data-toggle-password="signup-password" aria-label="Show password">Show</button>
             </div>
             <span id="signup-pw-err" class="error-msg">Password must be at least 8 characters long.</span>
           </div>
 
-          <button type="submit" class="btn btn-primary btn-lg" id="signup-submit-btn">Create Account with Email</button>
+          <div class="field">
+            <label for="signup-confirm">Confirm password</label>
+            <div class="password-wrap">
+              <input type="password" id="signup-confirm" class="input" autocomplete="new-password" enterkeyhint="done" required minlength="8" placeholder="Re-enter password">
+              <button type="button" class="password-toggle" data-toggle-password="signup-confirm" aria-label="Show confirm password">Show</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="signup-terms" required>
+            <span>I agree to the <a href="pages/support.html#terms">Terms &amp; Privacy Policy</a>. OTPs and passwords are never scanned by AI.</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary btn-lg" id="signup-submit-btn">Create Account</button>
         </form>
 
+        <div class="auth-divider">or continue with</div>
+
+        <div class="oauth-stack" role="group" aria-label="Social sign up options">
+          <button type="button" class="btn-oauth btn-oauth-google" data-oauth-provider="google">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.59H1.27a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.59l4.01 3.11c.95-2.84 3.6-4.95 6.72-4.95z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+        </div>
+
         <div class="auth-footer">
-          Already have an account? <a href="login.html">Sign in</a>
+          Already have an account? <a href="login.html">Login</a> · <a href="dashboard.html">Guest Mode</a>
         </div>
       </div>
     </div>
@@ -124,16 +126,11 @@
 
   <dialog id="oauth-setup-dialog" class="ss-dialog" closedby="any" aria-labelledby="oauth-dialog-title">
     <div class="dialog-header">
-      <h2 id="oauth-dialog-title" class="card-title">Connect Google, Apple & GitHub Login</h2>
+      <h2 id="oauth-dialog-title" class="card-title">Connect Google OAuth</h2>
       <button type="button" class="icon-btn" id="close-oauth-dialog" aria-label="Close dialog">✕</button>
     </div>
     <div class="dialog-body" style="display:grid;gap:0.9rem;">
-      <p id="oauth-setup-provider-msg">Real <strong>Google, Apple, and GitHub</strong> OAuth connects through your <strong>Supabase Auth</strong> project.</p>
-      <ol class="steps-list">
-        <li><span class="step-num">1</span><span>Supabase Dashboard → <strong>Authentication → Providers</strong> → enable <strong>Google</strong>, <strong>Apple</strong>, and <strong>GitHub</strong>.</span></li>
-        <li><span class="step-num">2</span><span>Add Redirect URLs: <code>com.scamshield.ai://login-callback</code> and your web URL.</span></li>
-        <li><span class="step-num">3</span><span>Paste your public Project URL and Anon Key below (or configure GitHub Secrets).</span></li>
-      </ol>
+      <p id="oauth-setup-provider-msg">Real Google OAuth connects through your <strong>Supabase Auth</strong> project.</p>
       <form id="oauth-config-form" class="form-grid">
         <div class="field">
           <label for="sb-url">Supabase Project URL</label>
@@ -155,6 +152,30 @@
   <script src="js/supabase-config.js"></script>
   <script src="js/offline-engine.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Verify confirm password & terms before auth.js submit handler runs
+    document.getElementById("signup-form")?.addEventListener("submit", (e) => {
+      const pw = document.getElementById("signup-password")?.value || "";
+      const confirm = document.getElementById("signup-confirm")?.value || "";
+      const terms = document.getElementById("signup-terms")?.checked;
+      if (pw !== confirm) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const banner = document.getElementById("auth-error-banner");
+        if (banner) {
+          banner.textContent = "Passwords do not match. Please re-enter carefully.";
+          banner.hidden = false;
+        }
+        return false;
+      }
+      if (!terms) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.ScamShield?.showToast("Please accept the Terms & Privacy Policy.", "warning");
+        return false;
+      }
+    }, true);
+  </script>
   <script src="js/auth.js"></script>
 </body>
 </html>

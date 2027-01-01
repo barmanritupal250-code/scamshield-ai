@@ -14,7 +14,13 @@
 
     function updateThemeButtons() {
       const stored = getStoredTheme();
-      const active = stored === "light" || stored === "dark" ? stored : "system";
+      const metaContent = document.querySelector('meta[name="color-scheme"]')?.content || "dark";
+      const active =
+        stored === "light" || stored === "dark"
+          ? stored
+          : metaContent === "light dark"
+            ? "system"
+            : metaContent;
       themeBtns.forEach((b) => {
         b.setAttribute("aria-pressed", b.getAttribute("data-theme-choice") === active ? "true" : "false");
       });

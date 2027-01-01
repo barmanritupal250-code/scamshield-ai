@@ -3,24 +3,24 @@
   "appName": "ScamShield AI",
   "webDir": "www",
   "bundledWebRuntime": false,
-  "backgroundColor": "#070D1B",
+  "backgroundColor": "#091426",
   "server": {
     "androidScheme": "https",
     "iosScheme": "capacitor"
   },
   "android": {
-    "backgroundColor": "#070D1B",
+    "backgroundColor": "#091426",
     "allowMixedContent": false
   },
   "ios": {
-    "backgroundColor": "#070D1B",
+    "backgroundColor": "#091426",
     "contentInset": "automatic"
   },
   "plugins": {
     "StatusBar": {
       "overlaysWebView": false,
       "style": "DARK",
-      "backgroundColor": "#070D1B"
+      "backgroundColor": "#091426"
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "scamshield-ai",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "ScamShield AI — Check Before You Trust. HTML/CSS/JS + Python FastAPI + Supabase + AI API + Capacitor (Android APK/AAB & iOS).",
+  "description": "ScamShield AI v2.0 — Check Before You Trust. Premium Cybersecurity UI + Offline/AI Scanner + Capacitor Android APK/AAB.",
   "scripts": {
     "build:www": "node scripts/prepare-www.mjs",
     "cap:add:android": "npx cap add android",

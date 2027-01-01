@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
+  <title>Help &amp; Support — ScamShield AI</title>
+  <meta name="description" content="FAQs, scanning guides, feedback, privacy policy, terms, and India Cybercrime Helpline 1930.">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="support">
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="../dashboard.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Back</span>
+      </a>
+      <strong style="font-size:0.98rem;">Help &amp; Support</strong>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container" style="max-inline-size:780px;">
+      <div class="page-header" style="margin-block-end:1rem;">
+        <div>
+          <h1>Help &amp; Support Centre</h1>
+          <p>Guides, FAQs, cybercrime reporting, and feedback tools.</p>
+        </div>
+      </div>
+
+      <!-- India Cybercrime Portal & Helpline 1930 -->
+      <section class="helpline-card" aria-labelledby="cyber-heading">
+        <div>
+          <h2 id="cyber-heading">India Cybercrime Reporting</h2>
+          <p style="font-size:0.88rem;margin-block-start:0.25rem;">If you experienced financial fraud, blackmail, or account takeover, report immediately to the official portal <strong>cybercrime.gov.in</strong> or dial <strong>1930</strong> (24×7 helpline).</p>
+        </div>
+        <div class="helpline-actions">
+          <a href="tel:1930" class="btn btn-danger btn-sm">Call 1930</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-portal-btn">Copy cybercrime.gov.in</button>
+        </div>
+      </section>
+
+      <!-- FAQs -->
+      <div class="section-label-row">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How to scan a message?</summary>
+          <p>Open <strong>Message Scan</strong>, copy the suspicious WhatsApp/SMS/email text, tap <strong>Paste Message</strong>, select your language (English, Hindi, Assamese, Bengali), and tap <strong>Analyse Message</strong>. Never paste OTPs or passwords.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How to scan a link safely?</summary>
+          <p>Copy the link WITHOUT opening it in your browser. Paste it into <strong>Link Scan</strong> and tap <strong>Check URL</strong>. ScamShield AI inspects domain patterns, shorteners, impersonation cues, and known scam signatures without loading the untrusted site on your device.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do risk scores work?</summary>
+          <p>Risk indicators map to four categories: <strong>LOW RISK</strong> (no strong warning signal — not 100% safe), <strong>MEDIUM RISK</strong> (suspicious signs found — verify independently), <strong>HIGH RISK</strong> (multiple strong warning signals — do not proceed), and <strong>UNKNOWN</strong> (insufficient info — do not assume safe). The optional 0–95 indicator is NOT a calibrated scam probability percentage.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does ScamShield AI work offline?</summary>
+          <p>Yes. Core message, link, and job rule-based checks, saved history, and safety guides work on-device even without internet. Cloud AI/OCR features activate only when internet is available.</p>
+        </details>
+      </div>
+
+      <!-- Report an incorrect result -->
+      <div class="section-label-row" style="margin-block-start:1.5rem;">
+        <h2>Report an Incorrect Result / Contact Support</h2>
+      </div>
+      <section class="card">
+        <form id="support-report-form" class="form-grid">
+          <div class="field">
+            <label for="rep-type">Category</label>
+            <select id="rep-type" class="select">
+              <option value="false_positive">Legitimate message flagged as risky</option>
+              <option value="false_negative">Scam missed by scanner</option>
+              <option value="bug">App bug or crash</option>
+              <option value="general">General support question</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rep-desc">Describe the issue (do NOT include OTPs or passwords)</label>
+            <textarea id="rep-desc" class="textarea" rows="3" required placeholder="Share what happened so we can improve detection…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Feedback</button>
+        </form>
+      </section>
+
+      <!-- Privacy & Terms Summary -->
+      <div id="privacy" class="section-label-row" style="margin-block-start:1.5rem;">
+        <h2>Privacy Policy</h2>
+      </div>
+      <section class="card" style="font-size:0.89rem;display:grid;gap:0.55rem;">
+        <p>• ScamShield AI collects minimal data. Guest mode keeps scan history strictly on your device.</p>
+        <p>• Sensitive patterns (OTPs, PINs, passwords, Aadhaar/card-like numbers) are automatically masked before inspection.</p>
+        <p>• Uploaded screenshots require explicit user action and are never permanently stored.</p>
+        <p>• You can export or permanently delete all history and account data anytime from Settings → Privacy.</p>
+      </section>
+
+      <div id="terms" class="section-label-row" style="margin-block-start:1.5rem;">
+        <h2>Terms &amp; Conditions</h2>
+      </div>
+      <section class="card" style="font-size:0.89rem;display:grid;gap:0.55rem;margin-block-end:1.5rem;">
+        <p>ScamShield AI provides automated risk-signal assessments for awareness and educational safety. It cannot guarantee any message, URL, image, or job offer is 100% safe or fraudulent. Always verify financial, KYC, and employment requests through official channels.</p>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a href="../dashboard.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="bnav_home">Home</span>
+    </a>
+    <a href="message-checker.html" data-open-scan-picker>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="bnav_scanner">Scan</span>
+    </a>
+    <a href="history.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span data-i18n="bnav_history">History</span>
+    </a>
+    <a href="profile.html" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span data-i18n="bnav_profile">Profile</span>
+    </a>
+  </nav>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/offline-engine.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.getElementById("copy-portal-btn")?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText("https://cybercrime.gov.in");
+        window.ScamShield.showToast("Copied cybercrime.gov.in to clipboard!", "success");
+      } catch {
+        window.ScamShield.showToast("Portal URL: https://cybercrime.gov.in", "info");
+      }
+    });
+    document.getElementById("support-report-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const desc = document.getElementById("rep-desc").value.trim();
+      const type = document.getElementById("rep-type").value;
+      if (!desc) return;
+      try {
+        const res = await window.ScamShield.api("/api/reports", {
+          method: "POST",
+          body: JSON.stringify({ report_type: type, description: desc }),
+        });
+        e.target.reset();
+        window.ScamShield.showToast(res.message || "Feedback saved — thank you!", "success");
+      } catch (err) {
+        window.ScamShield.showToast(err.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -4,320 +4,122 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <script>try{const s=localStorage.getItem("color-scheme");if(s)document.querySelector('meta[name="color-scheme"]').content=s;}catch(e){}</script>
-  <title>ScamShield AI — Check Before You Trust</title>
-  <meta name="description" content="Evidence-based AI scam risk assessment for WhatsApp messages, links, and job offers in English, Hindi, and Assamese.">
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
+  <title>ScamShield AI — Check Before You Trust.</title>
+  <meta name="description" content="AI Powered Cybersecurity — Check suspicious messages, links, job offers, and screenshots before you trust.">
   <link rel="icon" type="image/svg+xml" href="assets/icons/shield-favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
-<body data-page="home">
-  <a class="skip-link" href="#main">Skip to main content</a>
+<body data-page="welcome">
+  <!-- Screen 01: Splash Screen (auto-transitions cleanly after 1.3s, offline safe) -->
+  <div class="splash-screen" id="splash-screen" role="status" aria-live="polite" aria-label="Loading ScamShield AI">
+    <div class="splash-logo-wrap">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ssSplashGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#1677ED"/>
+            <stop offset="1" stop-color="#25C8E8"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 6L11 15V30.5C11 43.9 20 55 32 58.5C44 55 53 43.9 53 30.5V15L32 6Z" fill="#091426" stroke="url(#ssSplashGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M22.5 32.5L29 39L42.5 24.5" stroke="#25C8E8" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="splash-title">ScamShield <span>AI</span></div>
+    <div class="splash-tagline">Check Before You Trust.</div>
+    <div class="splash-loader" aria-hidden="true">
+      <div class="splash-loader-bar"></div>
+    </div>
+    <div class="splash-status" id="splash-status">Preparing security shield…</div>
+  </div>
 
-  <header class="site-header" id="site-header">
-    <div class="container header-inner">
-      <a class="site-logo" href="index.html">
-        <img src="assets/images/logo.jpg" alt="" width="34" height="34">
-        <span>ScamShield <span class="logo-accent">AI</span></span>
-      </a>
+  <!-- Screen 02: Welcome Screen -->
+  <main class="app-entry-shell" id="welcome-screen">
+    <section class="welcome-card" aria-labelledby="welcome-heading">
+      <div class="welcome-logo-badge">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ssWelcomeGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#1677ED"/>
+              <stop offset="1" stop-color="#25C8E8"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 6L11 15V30.5C11 43.9 20 55 32 58.5C44 55 53 43.9 53 30.5V15L32 6Z" fill="#091426" stroke="url(#ssWelcomeGrad)" stroke-width="3.8" stroke-linejoin="round"/>
+          <path d="M22.5 32.5L29 39L42.5 24.5" stroke="#25C8E8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
 
-      <nav class="site-nav" aria-label="Primary">
-        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          <span>Menu</span>
-        </button>
-        <ul id="site-menu" class="site-menu" popover="auto">
-          <li><a href="index.html" aria-current="page" data-i18n="nav_home">Home</a></li>
-          <li><a href="dashboard.html" data-i18n="nav_dashboard">Dashboard</a></li>
-          <li><a href="pages/message-checker.html" data-i18n="nav_msg">Message Check</a></li>
-          <li><a href="pages/link-checker.html" data-i18n="nav_link">Link Check</a></li>
-          <li><a href="pages/job-checker.html" data-i18n="nav_job">Job Check</a></li>
-          <li><a href="pages/awareness.html" data-i18n="nav_awareness">Awareness</a></li>
-        </ul>
-      </nav>
+      <div>
+        <div class="welcome-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>AI Powered Security</span>
+        </div>
+        <h1 id="welcome-heading" style="margin-block-start:0.85rem;">Welcome to ScamShield AI</h1>
+        <p class="welcome-subtitle" style="margin-block-start:0.55rem;">Protect yourself from online scams with intelligent security checks.</p>
+      </div>
 
-      <div class="header-actions">
-        <label for="lang-switcher" class="visually-hidden">Language</label>
-        <select id="lang-switcher" class="lang-select" aria-label="Language">
-          <option value="en">EN</option>
-          <option value="hi">हिन्दी</option>
-          <option value="as">অসমীয়া</option>
-        </select>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        </button>
-        <div id="auth-header-slot">
-          <a href="login.html" class="btn btn-secondary btn-sm"><span class="btn-auth-label" data-i18n="nav_login">Sign In</span></a>
+      <div class="welcome-features" aria-label="Core features">
+        <div class="welcome-feat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Message Scan</span>
+        </div>
+        <div class="welcome-feat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Link Guard</span>
+        </div>
+        <div class="welcome-feat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Offline Ready</span>
         </div>
       </div>
-    </div>
-  </header>
 
-  <main id="main">
-    <div class="container">
-      <!-- Hero -->
-      <section class="hero">
-        <div>
-          <div class="hero-eyebrow" data-i18n="hero_eyebrow">Evidence-Based Scam Protection</div>
-          <h1 data-i18n="hero_title">Check Before You Trust.</h1>
-          <p class="hero-lead" data-i18n="hero_lead">
-            Paste a suspicious WhatsApp message, SMS, link, or job offer. ScamShield AI highlights risk signals, explains why they matter, and gives practical safety steps — in English, Hindi, and Assamese.
-          </p>
-          <div class="hero-actions">
-            <a href="pages/message-checker.html" class="btn btn-primary btn-lg" data-i18n="hero_cta_primary">Check a Message</a>
-            <a href="dashboard.html" class="btn btn-secondary btn-lg" data-i18n="hero_cta_secondary">Open Dashboard</a>
-          </div>
-          <div class="trust-row">
-            <span class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              <span data-i18n="trust_no_otp">Never scans or stores OTPs</span>
-            </span>
-            <span class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              <span data-i18n="trust_evidence">Evidence-based, never 100% blind claims</span>
-            </span>
-            <span class="trust-item">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              <span data-i18n="trust_langs">EN · हिन्दी · অসমীয়া</span>
-            </span>
-          </div>
-        </div>
-        <div class="hero-visual">
-          <img src="assets/images/hero-shield.jpg" alt="ScamShield AI translucent glass shield inspecting messages and links" width="1280" height="720">
-        </div>
-      </section>
+      <div class="welcome-actions">
+        <a href="signup.html" class="btn btn-primary btn-lg" id="btn-get-started">Get Started</a>
+        <a href="login.html" class="btn btn-secondary btn-lg" id="btn-welcome-login">Login</a>
+        <button type="button" class="btn btn-ghost" id="btn-continue-guest" style="color:var(--cyan-text);font-weight:600;">Continue as Guest →</button>
+      </div>
 
-      <!-- Live Quick Check Demo -->
-      <section class="section" id="quick-check">
-        <div class="section-header">
-          <div>
-            <h2 data-i18n="quick_title">Try a Quick Message Check</h2>
-            <p data-i18n="quick_subtitle">Paste any suspicious message or pick an example below to see an instant evidence-based risk report.</p>
-          </div>
-        </div>
-
-        <div class="demo-grid">
-          <div class="card">
-            <form id="home-quick-form" class="form-grid" novalidate>
-              <div class="field">
-                <label for="home-message-input" data-i18n="lbl_paste_msg">Suspicious message text</label>
-                <textarea id="home-message-input" class="textarea" rows="5" placeholder="Congratulations! You have won a free prize. Click this link and claim now..." required data-error="home-msg-error"></textarea>
-                <span id="home-msg-error" class="error-msg">Please paste a message before checking.</span>
-              </div>
-
-              <div>
-                <span class="field-hint" data-i18n="lbl_try_sample">Try sample:</span>
-                <div class="sample-chips">
-                  <button type="button" class="chip-btn" data-sample="Congratulations! You have won a free prize. Click this link and claim now: http://free-prize-claim.xyz/reward">Prize Scam (EN)</button>
-                  <button type="button" class="chip-btn" data-sample="बधाई हो! आपका SBI KYC अधूरा है। तुरंत इस लिंक पर क्लिक करें वरना खाता बंद हो जाएगा: https://sbi-kyc-update.top/pan">KYC Scam (हिन्दी)</button>
-                  <button type="button" class="chip-btn" data-sample="অভিনন্দন! আপুনি বঁটা লাভ কৰিছে। জৰুৰী এই লিংকত ক্লিক কৰক: http://bit.ly/3xClaimBota">Prize Scam (অসমীয়া)</button>
-                </div>
-              </div>
-
-              <div class="privacy-shield-banner">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="callout-icon" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span data-i18n="privacy_note">Message text is treated strictly as untrusted data. Please avoid pasting OTPs or passwords.</span>
-              </div>
-
-              <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-                <button type="submit" class="btn btn-primary" id="home-check-btn" data-i18n="btn_check_now">Check Risk Signals</button>
-                <a href="pages/link-checker.html" class="btn btn-secondary" data-i18n="btn_check_link">Check a Link</a>
-                <a href="pages/job-checker.html" class="btn btn-secondary" data-i18n="btn_check_job">Check a Job Offer</a>
-              </div>
-            </form>
-          </div>
-
-          <div class="card" id="home-report-container">
-            <div class="empty-state">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-inline:auto;color:var(--cyan-text);" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <h3 data-i18n="report_empty_title">Your risk report will appear here</h3>
-              <p data-i18n="report_empty_desc">ScamShield AI highlights suspicious words, urgency pressure, embedded links, and practical safety steps.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Core Tools Overview -->
-      <section class="section">
-        <div class="section-header">
-          <div>
-            <h2>Complete Protection Toolkit</h2>
-            <p>Everything needed to verify messages, URLs, recruitment offers, and digital payment requests before taking action.</p>
-          </div>
-        </div>
-
-        <div class="tools-grid">
-          <a href="pages/message-checker.html" class="card card-interactive tool-card">
-            <div class="tool-icon-wrap" style="background:var(--primary-soft);color:var(--primary-text);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-            <h3>AI Message Checker</h3>
-            <p>Detects suspicious keywords, urgency, payment pressure, impersonation, and embedded links in English, Hindi, and Assamese.</p>
-            <span class="tool-cta">Open scanner →</span>
-          </a>
-
-          <a href="pages/link-checker.html" class="card card-interactive tool-card">
-            <div class="tool-icon-wrap" style="background:var(--cyan-soft);color:var(--cyan-text);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            </div>
-            <h3>AI Link Checker</h3>
-            <p>Inspects HTTPS status, domain structure, lookalike brands, shorteners, punycode, and known malicious URL patterns.</p>
-            <span class="tool-cta">Check a URL →</span>
-          </a>
-
-          <a href="pages/job-checker.html" class="card card-interactive tool-card">
-            <div class="tool-icon-wrap" style="background:var(--amber-soft);color:var(--amber-text);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-            </div>
-            <h3>AI Job Checker</h3>
-            <p>Flags registration fees, unrealistic daily pay claims, personal HR emails, and official company website mismatches.</p>
-            <span class="tool-cta">Verify job offer →</span>
-          </a>
-
-          <a href="pages/awareness.html" class="card card-interactive tool-card">
-            <div class="tool-icon-wrap" style="background:var(--green-soft);color:var(--green-text);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </div>
-            <h3>Scam Awareness Centre</h3>
-            <p>Practical guides on UPI scams, fake jobs, phishing, fake shopping sites, social media fraud, and customer-care traps.</p>
-            <span class="tool-cta">Read guides →</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- Live Stats Bar (from backend) -->
-      <section class="section">
-        <div class="metrics-grid" id="home-public-stats">
-          <div class="card metric-card">
-            <div class="metric-top"><span>Checks Processed</span><span class="badge badge-blue">Live</span></div>
-            <div class="metric-value" id="pub-total-scans">—</div>
-            <div class="metric-meta">Messages, links & job offers analyzed</div>
-          </div>
-          <div class="card metric-card">
-            <div class="metric-top"><span>High-Risk Signals Flagged</span><span class="badge badge-red">Alerts</span></div>
-            <div class="metric-value" id="pub-high-risk">—</div>
-            <div class="metric-meta">Evidence-based warnings issued</div>
-          </div>
-          <div class="card metric-card">
-            <div class="metric-top"><span>Active Threat Patterns</span><span class="badge badge-cyan">Updated</span></div>
-            <div class="metric-value" id="pub-patterns">—</div>
-            <div class="metric-meta">Admin-curated & multilingual rules</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Pricing Plans (Illustrative) -->
-      <section class="section" id="pricing">
-        <div class="section-header">
-          <div>
-            <h2>Illustrative Plans</h2>
-            <p>Proposed pricing model to test alongside real user demand. All core safety tools are available to try right now.</p>
-          </div>
-        </div>
-        <div class="pricing-grid">
-          <div class="card pricing-card">
-            <span class="badge badge-green" style="width:fit-content;">Free</span>
-            <div class="price-tag">₹0 <span class="price-period">/ month</span></div>
-            <ul class="feature-list">
-              <li>Basic message, link & job checks</li>
-              <li>English, Hindi & Assamese support</li>
-              <li>Scam Awareness Centre</li>
-            </ul>
-            <a href="signup.html" class="btn btn-secondary">Start Free</a>
-          </div>
-          <div class="card pricing-card featured">
-            <span class="badge badge-blue" style="width:fit-content;">Starter</span>
-            <div class="price-tag">₹49 <span class="price-period">/ month</span></div>
-            <ul class="feature-list">
-              <li>Higher monthly check limits</li>
-              <li>Saved scan history & bookmarks</li>
-              <li>Priority threat alert updates</li>
-            </ul>
-            <a href="signup.html" class="btn btn-primary">Try Starter</a>
-          </div>
-          <div class="card pricing-card">
-            <span class="badge badge-cyan" style="width:fit-content;">Pro</span>
-            <div class="price-tag">₹149 <span class="price-period">/ month</span></div>
-            <ul class="feature-list">
-              <li>Detailed downloadable reports</li>
-              <li>Screenshot check workflow</li>
-              <li>Family safety tips & priority review</li>
-            </ul>
-            <a href="signup.html" class="btn btn-secondary">Explore Pro</a>
-          </div>
-          <div class="card pricing-card">
-            <span class="badge badge-amber" style="width:fit-content;">Business</span>
-            <div class="price-tag">Custom</div>
-            <ul class="feature-list">
-              <li>Admin dashboard & rule management</li>
-              <li>Team scam report triage</li>
-              <li>Dedicated security support</li>
-            </ul>
-            <a href="pages/admin.html" class="btn btn-secondary">Preview Admin</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Development Roadmap -->
-      <section class="section">
-        <div class="section-header">
-          <div>
-            <h2>Development Roadmap</h2>
-            <p>Phases 1–4 are already implemented in this working build — from responsive UI and secure backend to accounts and history.</p>
-          </div>
-        </div>
-        <div class="roadmap-grid">
-          <div class="card roadmap-step"><span class="badge badge-green" style="width:fit-content;">Phase 1 · Done</span><h4>UI Development</h4><p>Dark navy responsive UI, dashboard, scanners & bottom nav.</p></div>
-          <div class="card roadmap-step"><span class="badge badge-green" style="width:fit-content;">Phase 2 · Done</span><h4>Functional Flows</h4><p>Inputs, validation, highlighted evidence reports & history.</p></div>
-          <div class="card roadmap-step"><span class="badge badge-green" style="width:fit-content;">Phase 3 · Done</span><h4>Backend & AI Hook</h4><p>Python API, multilingual analyzer & optional Gemini integration.</p></div>
-          <div class="card roadmap-step"><span class="badge badge-green" style="width:fit-content;">Phase 4 · Done</span><h4>Accounts & DB</h4><p>SQLite storage, scrypt auth, saved reports & admin panel.</p></div>
-          <div class="card roadmap-step"><span class="badge badge-amber" style="width:fit-content;">Phase 5 · Next</span><h4>Security Testing</h4><p>External pen-testing, rate limiting & OCR verification.</p></div>
-          <div class="card roadmap-step"><span class="badge badge-blue" style="width:fit-content;">Phase 6–7</span><h4>Launch & Android APK</h4><p>Cloud HTTPS hosting, Supabase option & Capacitor APK.</p></div>
-        </div>
-      </section>
-    </div>
+      <p class="welcome-note">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>OTPs &amp; passwords are never sent to AI scanners.</span>
+      </p>
+    </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>© 2026 <strong>ScamShield AI</strong> — Evidence-based risk assessment. Never declares 100% genuine or fake.</div>
-      <div class="footer-links">
-        <a href="pages/awareness.html">Awareness</a>
-        <a href="pages/settings.html">Privacy & Settings</a>
-        <a href="pages/admin.html">Admin Demo</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Mobile Bottom Navigation -->
-  <nav class="bottom-nav" aria-label="Mobile">
-    <a href="dashboard.html">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-      <span data-i18n="bnav_home">Home</span>
-    </a>
-    <a href="pages/message-checker.html">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span data-i18n="bnav_scanner">Scanner</span>
-    </a>
-    <a href="pages/history.html">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-      <span data-i18n="bnav_history">History</span>
-    </a>
-    <a href="pages/profile.html">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      <span data-i18n="bnav_profile">Profile</span>
-    </a>
-  </nav>
-
-  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
-
+  <script src="js/supabase-config.js"></script>
   <script src="js/offline-engine.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/scanner.js"></script>
+  <script>
+    (() => {
+      const splash = document.getElementById("splash-screen");
+      const status = document.getElementById("splash-status");
+      const guestBtn = document.getElementById("btn-continue-guest");
+
+      // Offline-safe status check
+      if (status) {
+        status.textContent = navigator.onLine
+          ? "Checking security configuration…"
+          : "Offline mode ready — local protection active";
+      }
+
+      // Skip long splash if user returns via ?welcome=1
+      const params = new URLSearchParams(window.location.search);
+      const delay = params.get("welcome") === "1" ? 180 : 1250;
+
+      setTimeout(() => {
+        if (splash) splash.classList.add("is-done");
+      }, delay);
+
+      guestBtn?.addEventListener("click", () => {
+        try { localStorage.setItem("ss_guest_mode", "1"); } catch {}
+        window.location.href = "dashboard.html";
+      });
+    })();
+  </script>
 </body>
 </html>

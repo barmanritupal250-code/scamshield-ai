@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <script>try{const s=localStorage.getItem("color-scheme");document.querySelector('meta[name="color-scheme"]').content=s||"dark";}catch(e){}</script>
+  <title>Image Security Check — ScamShield AI</title>
+  <meta name="description" content="Upload a suspicious SMS, payment, or job screenshot to extract text and inspect scam warning signals.">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/shield-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="image-scanner">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="../dashboard.html" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Home</span>
+      </a>
+      <strong style="font-size:0.98rem;">Image Scan</strong>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-header" style="margin-block-end:1rem;">
+        <div>
+          <h1>Image Security Check</h1>
+          <p>Upload a screenshot of a suspicious SMS, payment confirmation, job ad, or online offer for inspection.</p>
+        </div>
+      </div>
+
+      <div class="scanner-layout">
+        <div class="card form-grid">
+          <div class="callout callout-warning" style="background:var(--amber-soft);border:1px solid rgba(233,162,59,0.38);color:var(--amber-text);padding:0.85rem 1rem;border-radius:12px;font-size:0.86rem;">
+            <strong>Privacy Warning:</strong> Crop or blur personal details (OTP, Aadhaar, PAN, bank account numbers) before uploading any screenshot. Images are processed in memory and never permanently stored.
+          </div>
+
+          <div class="upload-zone" id="img-dropzone" style="padding:1.5rem 1rem;border-radius:14px;border:1.5px dashed var(--border-strong);text-align:center;display:grid;gap:0.75rem;justify-items:center;">
+            <span class="scan-action-icon" style="background:var(--green-soft);color:var(--green-text);inline-size:52px;block-size:52px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </span>
+            <div>
+              <strong>Upload image or choose from gallery</strong>
+              <p class="field-hint" style="margin-block-start:0.2rem;">PNG, JPG or WebP — analysed only when you tap Analyse Screenshot</p>
+            </div>
+            <label for="img-file-input" class="btn btn-secondary btn-sm" style="cursor:pointer;">Choose Screenshot</label>
+            <input type="file" id="img-file-input" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+          </div>
+
+          <div id="img-preview-wrap" class="image-preview-card" hidden>
+            <img id="img-preview-el" alt="Selected screenshot preview">
+            <div class="image-meta-bar">
+              <span id="img-meta-text" class="mono">screenshot.png</span>
+              <button type="button" class="btn btn-danger btn-sm" id="img-remove-btn">Remove</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="img-lang">OCR &amp; Report Language</label>
+            <select id="img-lang" class="select">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="as">অসমীয়া (Assamese)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+            </select>
+          </div>
+
+          <div id="img-ocr-progress" hidden style="display:grid;gap:0.35rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-secondary);">
+              <span id="img-ocr-status">Extracting text…</span>
+              <span id="img-ocr-pct" class="mono">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="img-ocr-bar" style="inline-size:0%;"></div></div>
+          </div>
+
+          <div class="field">
+            <label for="img-extracted-text">Extracted text (you can also review/edit or paste text offline)</label>
+            <textarea id="img-extracted-text" class="textarea" rows="4" placeholder="Text extracted from your screenshot will appear here…"></textarea>
+          </div>
+
+          <div class="field-btn-row">
+            <button type="button" class="btn btn-primary btn-lg" id="img-analyse-btn" style="flex:1;">Analyse Screenshot</button>
+            <button type="button" class="btn btn-secondary" id="img-clear-btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="card" id="img-report-container">
+          <div class="empty-state">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="margin-inline:auto;color:var(--cyan-text);" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <h3 style="margin-block-start:0.5rem;">Screenshot report appears here</h3>
+            <p>We extract readable text with OCR, mask sensitive patterns, and highlight scam warning signals.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile">
+    <a href="../dashboard.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="bnav_home">Home</span>
+    </a>
+    <a href="message-checker.html" aria-current="page" data-open-scan-picker>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="bnav_scanner">Scan</span>
+    </a>
+    <a href="history.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span data-i18n="bnav_history">History</span>
+    </a>
+    <a href="profile.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span data-i18n="bnav_profile">Profile</span>
+    </a>
+  </nav>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <script src="../js/supabase-config.js"></script>
+  <script src="../js/offline-engine.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/scanner.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { api, showToast } = window.ScamShield;
+      const input = document.getElementById("img-file-input");
+      const previewWrap = document.getElementById("img-preview-wrap");
+      const previewEl = document.getElementById("img-preview-el");
+      const metaText = document.getElementById("img-meta-text");
+      const removeBtn = document.getElementById("img-remove-btn");
+      const clearBtn = document.getElementById("img-clear-btn");
+      const analyseBtn = document.getElementById("img-analyse-btn");
+      const textArea = document.getElementById("img-extracted-text");
+      const progWrap = document.getElementById("img-ocr-progress");
+      const progStatus = document.getElementById("img-ocr-status");
+      const progPct = document.getElementById("img-ocr-pct");
+      const progBar = document.getElementById("img-ocr-bar");
+      const langSel = document.getElementById("img-lang");
+      const reportBox = document.getElementById("img-report-container");
+      const dropzone = document.getElementById("img-dropzone");
+
+      let activeFile = null;
+      let objectUrl = null;
+
+      function setProg(label, pct) {
+        progWrap.hidden = false;
+        const p = Math.max(0, Math.min(100, Math.round(pct)));
+        progStatus.textContent = label;
+        progPct.textContent = `${p}%`;
+        progBar.style.inlineSize = `${p}%`;
+      }
+
+      function clearImage() {
+        activeFile = null;
+        if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+        previewEl.removeAttribute("src");
+        previewWrap.hidden = true;
+        input.value = "";
+        progWrap.hidden = true;
+      }
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Please select a PNG, JPEG, or WebP image.", "warning");
+          return;
+        }
+        clearImage();
+        activeFile = file;
+        objectUrl = URL.createObjectURL(file);
+        previewEl.src = objectUrl;
+        metaText.textContent = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+        previewWrap.hidden = false;
+        showToast("Screenshot loaded. Tap 'Analyse Screenshot'.", "info");
+      }
+
+      function loadTesseract() {
+        return new Promise((resolve, reject) => {
+          if (window.Tesseract) return resolve(window.Tesseract);
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+          s.crossOrigin = "anonymous";
+          s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR failed to initialize."));
+          s.onerror = () => reject(new Error("OCR engine unavailable offline. Paste the visible text below to analyse locally."));
+          document.head.appendChild(s);
+        });
+      }
+
+      input.addEventListener("change", () => handleFile(input.files?.[0]));
+      removeBtn.addEventListener("click", clearImage);
+      clearBtn.addEventListener("click", () => { clearImage(); textArea.value = ""; });
+
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.style.borderColor = "var(--cyan)"; });
+      dropzone.addEventListener("dragleave", () => { dropzone.style.borderColor = ""; });
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.style.borderColor = "";
+        handleFile(e.dataTransfer?.files?.[0]);
+      });
+
+      analyseBtn.addEventListener("click", async () => {
+        let extracted = textArea.value.trim();
+        analyseBtn.disabled = true;
+        analyseBtn.textContent = "Analysing…";
+        try {
+          if (activeFile && extracted.length < 5) {
+            try {
+              setProg("Loading OCR reader…", 15);
+              const T = await loadTesseract();
+              const ocrLang = langSel.value === "hi" ? "hin+eng" : (langSel.value === "as" || langSel.value === "bn") ? "ben+eng" : "eng";
+              setProg("Extracting text from screenshot…", 35);
+              const res = await T.recognize(activeFile, ocrLang, {
+                logger: (m) => {
+                  if (m && typeof m.progress === "number") setProg("Scanning screenshot text…", 35 + m.progress * 60);
+                },
+              });
+              extracted = (res?.data?.text || "").trim();
+              textArea.value = extracted;
+              setProg("Text extracted!", 100);
+            } catch (ocrErr) {
+              progWrap.hidden = true;
+              showToast(ocrErr.message || "OCR unavailable offline. Returning UNKNOWN report.", "warning");
+            }
+          }
+          const report = await api("/api/scan/image", {
+            method: "POST",
+            body: JSON.stringify({
+              extracted_text: extracted,
+              screenshot_name: activeFile ? activeFile.name : "screenshot",
+              language: langSel.value,
+            }),
+          });
+          if (window.ScamShield.renderRiskReport) {
+            window.ScamShield.renderRiskReport(reportBox, report);
+          }
+          showToast("Screenshot analysis complete.", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          analyseBtn.disabled = false;
+          analyseBtn.textContent = "Analyse Screenshot";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
